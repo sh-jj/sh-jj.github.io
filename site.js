@@ -278,26 +278,3 @@ if (photoPreview && 'IntersectionObserver' in window) {
   }, {rootMargin: '200px 0px'});
   observer.observe(photoPreview);
 }
-
-const wechatCopy = document.querySelector('.profile-copy');
-const copyStatus = document.querySelector('.profile-copy-status');
-let copyFeedbackTimer;
-wechatCopy.addEventListener('click', async () => {
-  const tip = wechatCopy.querySelector('.profile-tooltip');
-  clearTimeout(copyFeedbackTimer);
-  try {
-    await navigator.clipboard.writeText(wechatCopy.dataset.copy);
-    tip.textContent = 'Copied!';
-    copyStatus.textContent = 'WeChat ID copied: ' + wechatCopy.dataset.copy;
-  } catch {
-    tip.textContent = wechatCopy.dataset.copy;
-    copyStatus.textContent = 'Copy unavailable. WeChat ID: ' + wechatCopy.dataset.copy;
-  }
-  wechatCopy.classList.remove('tooltip-dismissed');
-  wechatCopy.classList.add('copy-feedback');
-  copyFeedbackTimer = setTimeout(() => {
-    tip.textContent = wechatCopy.dataset.copy;
-    wechatCopy.classList.remove('copy-feedback');
-    copyStatus.textContent = '';
-  }, 2000);
-});
