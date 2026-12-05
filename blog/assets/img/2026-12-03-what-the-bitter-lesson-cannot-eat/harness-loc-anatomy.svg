@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 430" width="820" height="430" role="img" aria-labelledby="locTitle locDesc">
+  <title id="locTitle">Production SLOC Composition Across Four Open-Source Agent Harnesses</title>
+  <desc id="locDesc">Horizontal 100% stacked bar chart comparing non-blank production source lines of code across mini-swe-agent, FreeHand, Pi Classic CLI, Pi Core Libraries, and DeepSeek Harness (Non-Experimental Core), broken down into Cognitive Scaffolding, Multi-Agent Orchestration, four Execution Runtime subsystems, and Client UI.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f9fbfd; stroke: #e7e9ee; stroke-width: 1; }
+      .grid { stroke: #e8ecf2; stroke-width: 1; stroke-dasharray: 3 3; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 15.5px; font-weight: 700; fill: #1b1f24; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 11.5px; fill: #5f6975; }
+      .repo-name { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #1b1f24; }
+      .repo-meta { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; fill: #6c7785; }
+      .stat-right { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 600; fill: #174e73; }
+      .stat-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 9.5px; fill: #6c7785; }
+      .seg-label { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 9.5px; font-weight: 600; fill: #ffffff; }
+      .seg-label-dark { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 9.5px; font-weight: 600; fill: #4a5562; }
+      .tick { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; fill: #6c7785; }
+      .legend-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 10.5px; fill: #3a434f; }
+      .legend-head { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; fill: #6c7785; }
+      .col-head { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; fill: #6c7785; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" x="0" y="0" width="820" height="430" rx="10"/>
+
+  <!-- Header -->
+  <text class="title" x="30" y="34">Where the Lines of Code Actually Live in Open-Source Agent Harnesses</text>
+  <text class="subtitle" x="30" y="52">Non-blank production SLOC (excluding tests, docs, examples, and vendor code). Client UI is shown transparently as its own category.</text>
+
+  <!-- Plot panel -->
+  <rect class="panel" x="26" y="68" width="768" height="278" rx="8"/>
+
+  <!-- Column headers -->
+  <text class="col-head" x="42" y="90">Harness / Scope</text>
+  <text class="col-head" x="210" y="90">Share of Total Production SLOC (100%)</text>
+  <text class="col-head" x="778" y="90" text-anchor="end">Headless Runtime</text>
+
+  <!-- Vertical grid lines for bars: x from 210 to 670 (width = 460px -> 4.6px per 1%) -->
+  <line class="grid" x1="210" y1="100" x2="210" y2="322"/>
+  <line class="grid" x1="325" y1="100" x2="325" y2="322"/>
+  <line class="grid" x1="440" y1="100" x2="440" y2="322"/>
+  <line class="grid" x1="555" y1="100" x2="555" y2="322"/>
+  <line class="grid" x1="670" y1="100" x2="670" y2="322"/>
+
+  <!-- X-axis percentage ticks -->
+  <text class="tick" x="210" y="337" text-anchor="middle">0%</text>
+  <text class="tick" x="325" y="337" text-anchor="middle">25%</text>
+  <text class="tick" x="440" y="337" text-anchor="middle">50%</text>
+  <text class="tick" x="555" y="337" text-anchor="middle">75%</text>
+  <text class="tick" x="670" y="337" text-anchor="middle">100%</text>
+
+  <!-- ROW 1: mini-swe-agent (3,659 SLOC) | C1:0.0, C2:0.0, R1:12.16 (55.9), R2:47.96 (220.6), R3:22.16 (101.9), R4:7.84 (36.1), UI:9.87 (45.4) -->
+  <g transform="translate(0, 108)">
+    <text class="repo-name" x="42" y="13">mini-swe-agent</text>
+    <text class="repo-meta" x="42" y="27">3.7K SLOC (Python)</text>
+    <rect x="210.0" y="2" width="55.9" height="24" fill="#174e73"/>
+    <rect x="265.9" y="2" width="220.6" height="24" fill="#2c6d99"/>
+    <rect x="486.5" y="2" width="101.9" height="24" fill="#4f90bc"/>
+    <rect x="588.4" y="2" width="36.1" height="24" fill="#82b4d6"/>
+    <rect x="624.5" y="2" width="45.5" height="24" fill="#d5dce5"/>
+    <text class="seg-label" x="238" y="18" text-anchor="middle">12%</text>
+    <text class="seg-label" x="376" y="18" text-anchor="middle">48% Wire/LLM</text>
+    <text class="seg-label" x="537" y="18" text-anchor="middle">22% Env</text>
+    <text class="seg-label-dark" x="647" y="18" text-anchor="middle">10%</text>
+    <text class="stat-right" x="778" y="13" text-anchor="end">100.0%</text>
+    <text class="stat-sub" x="778" y="26" text-anchor="end">C1: 0.0% (YAML only)</text>
+  </g>
+
+  <!-- ROW 2: FreeHand (31,313 SLOC) | C1:1.43 (6.6), R1:14.08 (64.8), R2:6.96 (32.0), R3:4.49 (20.7), R4:5.24 (24.1), UI:67.80 (311.8) -->
+  <g transform="translate(0, 152)">
+    <text class="repo-name" x="42" y="13">FreeHand</text>
+    <text class="repo-meta" x="42" y="27">31.3K SLOC (MSR)</text>
+    <rect x="210.0" y="2" width="6.6" height="24" fill="#c86d3b"/>
+    <rect x="216.6" y="2" width="64.8" height="24" fill="#174e73"/>
+    <rect x="281.4" y="2" width="32.0" height="24" fill="#2c6d99"/>
+    <rect x="313.4" y="2" width="20.7" height="24" fill="#4f90bc"/>
+    <rect x="334.1" y="2" width="24.1" height="24" fill="#82b4d6"/>
+    <rect x="358.2" y="2" width="311.8" height="24" fill="#d5dce5"/>
+    <text class="seg-label" x="249" y="18" text-anchor="middle">14%</text>
+    <text class="seg-label-dark" x="514" y="18" text-anchor="middle">68% Client UI (Web / Desktop / TUI)</text>
+    <text class="stat-right" x="778" y="13" text-anchor="end">95.6%</text>
+    <text class="stat-sub" x="778" y="26" text-anchor="end">C1: 4.5% headless</text>
+  </g>
+
+  <!-- ROW 3: Pi Classic CLI (142,104 SLOC) | C1:1.71 (7.9), R1:12.40 (57.0), R2:29.28 (134.7), R3:13.93 (64.1), R4:9.85 (45.3), UI:32.83 (151.0) -->
+  <g transform="translate(0, 196)">
+    <text class="repo-name" x="42" y="13">Pi Classic CLI</text>
+    <text class="repo-meta" x="42" y="27">142.1K SLOC (v1 stack)</text>
+    <rect x="210.0" y="2" width="7.9" height="24" fill="#c86d3b"/>
+    <rect x="217.9" y="2" width="57.0" height="24" fill="#174e73"/>
+    <rect x="274.9" y="2" width="134.7" height="24" fill="#2c6d99"/>
+    <rect x="409.6" y="2" width="64.1" height="24" fill="#4f90bc"/>
+    <rect x="473.7" y="2" width="45.3" height="24" fill="#82b4d6"/>
+    <rect x="519.0" y="2" width="151.0" height="24" fill="#d5dce5"/>
+    <text class="seg-label" x="246" y="18" text-anchor="middle">12%</text>
+    <text class="seg-label" x="342" y="18" text-anchor="middle">29% Wire/AI</text>
+    <text class="seg-label" x="441" y="18" text-anchor="middle">14%</text>
+    <text class="seg-label" x="496" y="18" text-anchor="middle">10%</text>
+    <text class="seg-label-dark" x="595" y="18" text-anchor="middle">33% UI</text>
+    <text class="stat-right" x="778" y="13" text-anchor="end">97.5%</text>
+    <text class="stat-sub" x="778" y="26" text-anchor="end">C1: 2.5% headless</text>
+  </g>
+
+  <!-- ROW 4: Pi Core Libraries (269,981 SLOC) | C1:1.13 (5.2), R1:40.91 (188.2), R2:15.41 (70.9), R3:14.47 (66.6), R4:9.60 (44.2), UI:18.48 (84.9) -->
+  <g transform="translate(0, 240)">
+    <text class="repo-name" x="42" y="13">Pi Core Libraries</text>
+    <text class="repo-meta" x="42" y="27">270.0K (+durable/chord)</text>
+    <rect x="210.0" y="2" width="5.2" height="24" fill="#c86d3b"/>
+    <rect x="215.2" y="2" width="188.2" height="24" fill="#174e73"/>
+    <rect x="403.4" y="2" width="70.9" height="24" fill="#2c6d99"/>
+    <rect x="474.3" y="2" width="66.6" height="24" fill="#4f90bc"/>
+    <rect x="540.9" y="2" width="44.2" height="24" fill="#82b4d6"/>
+    <rect x="585.1" y="2" width="84.9" height="24" fill="#d5dce5"/>
+    <text class="seg-label" x="309" y="18" text-anchor="middle">41% Loop &amp; Durable</text>
+    <text class="seg-label" x="439" y="18" text-anchor="middle">15%</text>
+    <text class="seg-label" x="507" y="18" text-anchor="middle">14%</text>
+    <text class="seg-label" x="563" y="18" text-anchor="middle">10%</text>
+    <text class="seg-label-dark" x="627" y="18" text-anchor="middle">18% UI</text>
+    <text class="stat-right" x="778" y="13" text-anchor="end">98.6%</text>
+    <text class="stat-sub" x="778" y="26" text-anchor="end">C1: 1.4% headless</text>
+  </g>
+
+  <!-- ROW 5: DeepSeek Harness Core (498,693 SLOC) | C1:3.84 (17.7), C2:2.25 (10.4), R1:14.06 (64.7), R2:3.80 (17.5), R3:12.03 (55.3), R4:15.89 (73.1), UI:48.13 (221.3) -->
+  <g transform="translate(0, 284)">
+    <text class="repo-name" x="42" y="13">DeepSeek Harness</text>
+    <text class="repo-meta" x="42" y="27">498.7K SLOC (Core)</text>
+    <rect x="210.0" y="2" width="17.7" height="24" fill="#c86d3b"/>
+    <rect x="227.7" y="2" width="10.4" height="24" fill="#e29e6d"/>
+    <rect x="238.1" y="2" width="64.7" height="24" fill="#174e73"/>
+    <rect x="302.8" y="2" width="17.5" height="24" fill="#2c6d99"/>
+    <rect x="320.3" y="2" width="55.3" height="24" fill="#4f90bc"/>
+    <rect x="375.6" y="2" width="73.1" height="24" fill="#82b4d6"/>
+    <rect x="448.7" y="2" width="221.3" height="24" fill="#d5dce5"/>
+    <text class="seg-label" x="270" y="18" text-anchor="middle">14%</text>
+    <text class="seg-label" x="348" y="18" text-anchor="middle">12%</text>
+    <text class="seg-label" x="412" y="18" text-anchor="middle">16% Plat.</text>
+    <text class="seg-label-dark" x="559" y="18" text-anchor="middle">48% Client UI (Web / Desktop / CLI)</text>
+    <text class="stat-right" x="778" y="13" text-anchor="end">88.3%</text>
+    <text class="stat-sub" x="778" y="26" text-anchor="end">C1: 7.4% · C2: 4.3%</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(30, 362)">
+    <text class="legend-head" x="0" y="10">AI-Facing Scaffolding</text>
+    <rect x="0" y="19" width="12" height="12" rx="2" fill="#c86d3b"/>
+    <text class="legend-text" x="18" y="29">C1 Cognitive Scaffolding</text>
+    <rect x="0" y="37" width="12" height="12" rx="2" fill="#e29e6d"/>
+    <text class="legend-text" x="18" y="47">C2 Multi-Agent Delegation</text>
+
+    <text class="legend-head" x="200" y="10">Execution Runtime (Non-AI Systems Core)</text>
+    <rect x="200" y="19" width="12" height="12" rx="2" fill="#174e73"/>
+    <text class="legend-text" x="218" y="29">R1 Loop, Durable State &amp; Sessions</text>
+    <rect x="200" y="37" width="12" height="12" rx="2" fill="#2c6d99"/>
+    <text class="legend-text" x="218" y="47">R2 LLM Wire, Providers &amp; Auth</text>
+
+    <rect x="435" y="19" width="12" height="12" rx="2" fill="#4f90bc"/>
+    <text class="legend-text" x="453" y="29">R3 Env, Tools, Sandbox &amp; MCP</text>
+    <rect x="435" y="37" width="12" height="12" rx="2" fill="#82b4d6"/>
+    <text class="legend-text" x="453" y="47">R4 Plugins, RPC/SDK &amp; Telemetry</text>
+
+    <text class="legend-head" x="655" y="10">Presentation</text>
+    <rect x="655" y="19" width="12" height="12" rx="2" fill="#d5dce5"/>
+    <text class="legend-text" x="673" y="29">Client UI Shell</text>
+    <text class="stat-sub" x="655" y="46">(Web / Desktop / TUI)</text>
+  </g>
+</svg>

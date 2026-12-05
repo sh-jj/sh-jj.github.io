@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="figTitle figDesc">
+  <title id="figTitle">Hypothesized Trajectories of Cognitive Scaffolding and Execution Runtime</title>
+  <desc id="figDesc">As model capability and autonomous task horizon increase from short benchmark runs to long-horizon production tasks, cognitive scaffolding shrinks toward zero while execution runtime requirements climb steeply.</desc>
+
+  <defs>
+    <linearGradient id="runtimeArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f6f9f" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#2f6f9f" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="scaffoldingArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c86d3b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#c86d3b" stop-opacity="0.01"/>
+    </linearGradient>
+    <marker id="arrowAxis" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#5f6975"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f9fbfd; stroke: #e7e9ee; stroke-width: 1; }
+      .grid { stroke: #eaedf2; stroke-width: 1; }
+      .zone-div { stroke: #d3dae3; stroke-width: 1.2; stroke-dasharray: 4 4; }
+      .axis { stroke: #5f6975; stroke-width: 1.6; fill: none; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #1b1f24; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 12px; fill: #5f6975; }
+      .axis-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #3a434f; }
+      .tick { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 11px; fill: #5f6975; }
+      .tick-sub { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; fill: #7c8694; }
+      .zone-tag { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; fill: #6c7785; }
+      .curve-scaf { fill: none; stroke: #c86d3b; stroke-width: 3; stroke-dasharray: 8 5; stroke-linecap: round; }
+      .curve-run { fill: none; stroke: #174e73; stroke-width: 3.4; stroke-linecap: round; }
+      .label-scaf { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #a95124; }
+      .label-run { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #174e73; }
+      .note { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 11px; fill: #4a5562; }
+      .callout-box { fill: #ffffff; stroke: #d8e4ee; stroke-width: 1.2; }
+      .callout-box-warn { fill: #fffaf6; stroke: #edd2c1; stroke-width: 1.2; }
+      .pill-bg { fill: #e8f1f8; }
+      .pill-text { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 600; fill: #174e73; }
+    </style>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect class="bg" x="0" y="0" width="800" height="500" rx="10"/>
+
+  <!-- Header -->
+  <text class="title" x="44" y="38">Hypothesized Trajectories of the Two Layers Inside a "Harness"</text>
+  <text class="subtitle" x="44" y="57">Stronger models absorb cognitive crutches, yet longer horizons force unavoidable systems complexity.</text>
+
+  <!-- Plot area -->
+  <rect class="panel" x="88" y="82" width="672" height="330" rx="8"/>
+
+  <!-- Right zone subtle tint (Production Long Horizon) -->
+  <rect x="440" y="83" width="319" height="328" rx="6" fill="#eef5fa" opacity="0.55"/>
+
+  <!-- Horizontal grid lines -->
+  <line class="grid" x1="88" y1="148" x2="760" y2="148"/>
+  <line class="grid" x1="88" y1="214" x2="760" y2="214"/>
+  <line class="grid" x1="88" y1="280" x2="760" y2="280"/>
+  <line class="grid" x1="88" y1="346" x2="760" y2="346"/>
+
+  <!-- Zone divider -->
+  <line class="zone-div" x1="440" y1="82" x2="440" y2="412"/>
+  <text class="zone-tag" x="108" y="104">Short-Horizon / Benchmark Box</text>
+  <text class="zone-tag" x="458" y="104" style="fill:#174e73;">Long-Horizon / Live Production</text>
+
+  <!-- Area fills under curves -->
+  <path d="M 108 134 C 225 140, 315 210, 424 275 C 525 335, 625 378, 738 392 L 738 412 L 108 412 Z" fill="url(#scaffoldingArea)"/>
+  <path d="M 108 386 C 220 378, 320 345, 424 275 C 525 207, 620 144, 738 118 L 738 412 L 108 412 Z" fill="url(#runtimeArea)"/>
+
+  <!-- Curves -->
+  <!-- Cognitive Scaffolding: High -> Near Zero -->
+  <path class="curve-scaf" d="M 108 134 C 225 140, 315 210, 424 275 C 525 335, 625 378, 738 392"/>
+
+  <!-- Execution Runtime: Low -> Steep High -->
+  <path class="curve-run" d="M 108 386 C 220 378, 320 345, 424 275 C 525 207, 620 144, 738 118"/>
+
+  <!-- Crossing point marker -->
+  <circle cx="424" cy="275" r="7" fill="#ffffff" stroke="#1b1f24" stroke-width="2.2"/>
+  <circle cx="424" cy="275" r="3" fill="#174e73"/>
+
+  <!-- Callout 1: Cognitive Scaffolding (top-left) -->
+  <rect class="callout-box-warn" x="108" y="150" width="234" height="72" rx="7"/>
+  <text class="label-scaf" x="122" y="171">Cognitive Scaffolding</text>
+  <text class="note" x="122" y="190">Domain skills, prompt planners,</text>
+  <text class="note" x="122" y="206">semantic memory hacks</text>
+
+  <!-- Bitter lesson downward arrow tag -->
+  <text class="note" x="530" y="384" style="fill:#a95124; font-weight:600;">Eaten by the Bitter Lesson ↓</text>
+
+  <!-- Callout 2: Execution Runtime (top-right) -->
+  <rect class="callout-box" x="450" y="124" width="300" height="92" rx="7"/>
+  <text class="label-run" x="464" y="145">Execution Runtime (True Harness)</text>
+  <text class="note" x="464" y="164">Non-AI systems boundary outside weights:</text>
+  <rect class="pill-bg" x="464" y="175" width="94" height="20" rx="10"/>
+  <text class="pill-text" x="511" y="189" text-anchor="middle">Pause/Resume</text>
+  <rect class="pill-bg" x="564" y="175" width="76" height="20" rx="10"/>
+  <text class="pill-text" x="602" y="189" text-anchor="middle">Tool Drift</text>
+  <rect class="pill-bg" x="646" y="175" width="96" height="20" rx="10"/>
+  <text class="pill-text" x="694" y="189" text-anchor="middle">Rolling Deploy</text>
+
+  <!-- Annotation at bottom-left -->
+  <text class="note" x="116" y="365" style="fill:#5f6975;">Weak models fail in 2 turns</text>
+  <text class="note" x="116" y="380" style="fill:#5f6975;">before operational churn hits</text>
+
+  <!-- Axes -->
+  <line class="axis" x1="88" y1="412" x2="768" y2="412" marker-end="url(#arrowAxis)"/>
+  <line class="axis" x1="88" y1="412" x2="88" y2="74" marker-end="url(#arrowAxis)"/>
+
+  <!-- Y-axis label -->
+  <text class="axis-label" transform="translate(38, 250) rotate(-90)" text-anchor="middle">Engineering Necessity &amp; Criticality</text>
+  <text class="tick" x="78" y="122" text-anchor="end">High</text>
+  <text class="tick" x="78" y="396" text-anchor="end">Low</text>
+
+  <!-- X-axis ticks & label -->
+  <line x1="140" y1="412" x2="140" y2="418" stroke="#5f6975" stroke-width="1.4"/>
+  <text class="tick" x="140" y="434" text-anchor="middle">Early LLMs</text>
+  <text class="tick-sub" x="140" y="449" text-anchor="middle">~10s · 2 turns</text>
+
+  <line x1="424" y1="412" x2="424" y2="418" stroke="#5f6975" stroke-width="1.4"/>
+  <text class="tick" x="424" y="434" text-anchor="middle">Reasoning Models</text>
+  <text class="tick-sub" x="424" y="449" text-anchor="middle">~10m · 30 turns</text>
+
+  <line x1="708" y1="412" x2="708" y2="418" stroke="#5f6975" stroke-width="1.4"/>
+  <text class="tick" x="708" y="434" text-anchor="middle">Autonomous Frontier</text>
+  <text class="tick-sub" x="708" y="449" text-anchor="middle">Hours–Days · 200+ turns</text>
+
+  <text class="axis-label" x="424" y="479" text-anchor="middle">Model Capability &amp; Autonomous Task Horizon →</text>
+</svg>

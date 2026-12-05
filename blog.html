@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Blog of Jie-Jing Shao: research notes on LLM agents, neuro-symbolic learning, and reliable AI.">
+  <title>Blog · Jie-Jing Shao</title>
+  <link rel="icon" href="img/favicon-clean-shaven.png">
+  <link rel="stylesheet" href="blog/blog.css">
+</head>
+<body>
+  <header class="blog-header">
+    <nav class="blog-nav" aria-label="Primary navigation">
+      <a class="blog-wordmark" href="index.html#home">Jie-Jing Shao</a>
+      <div class="blog-nav-links">
+        <a href="index.html#home">About</a>
+        <a href="index.html#publications">Publications</a>
+        <a href="blog.html" aria-current="page">Blog</a>
+        <a href="photography.html">Photography</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="blog-main">
+    <div class="blog-hero">
+      <h1>Blog</h1>
+      <p>Research notes, project write-ups, and thoughts on agents and reliable AI.</p>
+    </div>
+
+    <div class="blog-filters" id="blog-filters" role="group" aria-label="Filter posts by tag"></div>
+
+    <!-- Generated from blog/_posts/*.md via: python3 scripts/build_blog.py -->
+    <ul class="post-list" id="post-list">
+      <!-- BLOG-POSTS:START -->
+      <li class="post-card" data-tags="Agentic System, Harness">
+        <div>
+          <div class="post-meta">
+            <a class="tag" href="blog/posts/what-the-bitter-lesson-cannot-eat.html">Agentic System</a><a class="tag" href="blog/posts/what-the-bitter-lesson-cannot-eat.html">Harness</a>
+            <time class="sep" datetime="2026-12-03">Dec 3, 2026</time>
+            <span class="sep">20 min read</span>
+          </div>
+          <h2><a href="blog/posts/what-the-bitter-lesson-cannot-eat.html">What the Bitter Lesson Cannot Eat in an Agent Harness</a></h2>
+          <p>An empirical and systems analysis of why cognitive scaffolding shrinks as models scale, while the non-AI execution runtime bridging stateless inference to live environments remains structurally irreducible.</p>
+        </div>
+        <a class="post-thumb" href="blog/posts/what-the-bitter-lesson-cannot-eat.html"><img src="blog/assets/img/2026-12-03-what-the-bitter-lesson-cannot-eat/crossing-trajectories.svg" alt="What the Bitter Lesson Cannot Eat in an Agent Harness" loading="lazy"></a>
+      </li>
+      <!-- BLOG-POSTS:END -->
+    </ul>
+    <p class="blog-empty" id="blog-empty" hidden>No posts with this tag yet.</p>
+  </main>
+
+  <footer class="blog-footer">© Jie-Jing Shao <span lang="zh">邵杰晶</span> · <a href="index.html#home">Back to academic homepage</a></footer>
+
+  <script>
+    // Build tag filter chips from the posts themselves.
+    const cards = [...document.querySelectorAll('.post-card')];
+    const bar = document.getElementById('blog-filters');
+    const empty = document.getElementById('blog-empty');
+    const tags = [...new Set(cards.flatMap(c => c.dataset.tags.split(',').map(t => t.trim())))].sort();
+    function select(tag) {
+      cards.forEach(c => { c.hidden = tag !== 'All' && !c.dataset.tags.split(',').map(t => t.trim()).includes(tag); });
+      bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === tag)));
+      empty.hidden = cards.some(c => !c.hidden);
+      history.replaceState(null, '', tag === 'All' ? location.pathname : `#tag=${encodeURIComponent(tag)}`);
+    }
+    if (tags.length > 1) {
+      ['All', ...tags].forEach(tag => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'blog-filter'; b.textContent = tag;
+        b.addEventListener('click', () => select(tag));
+        bar.append(b);
+      });
+      const m = /^#tag=(.+)$/.exec(location.hash);
+      select(m && tags.includes(decodeURIComponent(m[1])) ? decodeURIComponent(m[1]) : 'All');
+    } else bar.hidden = true;
+  </script>
+</body>
+</html>

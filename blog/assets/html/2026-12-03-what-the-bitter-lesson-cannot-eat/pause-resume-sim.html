@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Pause &amp; Resume State-Machine Simulator</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --soft: #f6f8fb;
+      --line: #e3e8ef;
+      --text: #1b1f24;
+      --muted: #5f6975;
+      --accent: #2f6f9f;
+      --accent-strong: #174e73;
+      --ok: #1b7f4b;
+      --ok-bg: #e7f6ee;
+      --warn: #b45309;
+      --warn-bg: #fef3e2;
+      --err: #b42318;
+      --err-bg: #fdeceb;
+      --code-bg: #0f1722;
+      --code-text: #e6edf5;
+      --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 13px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      display: flex; flex-direction: column; height: 100%; padding: 14px 16px; gap: 12px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+    }
+    .title-group { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .widget-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+    .state-badge {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px; letter-spacing: 0.03em;
+      background: #e8f1f8; color: var(--accent-strong);
+      border: 1px solid #d1e3f2;
+    }
+    .state-badge.running { background: #e8f1f8; color: var(--accent-strong); border-color: #b7d3ea; }
+    .state-badge.paused { background: var(--warn-bg); color: var(--warn); border-color: #f4d3a1; }
+    .state-badge.resumed { background: var(--ok-bg); color: var(--ok); border-color: #b7e4cc; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      font-family: var(--sans); font-size: 12px; font-weight: 600;
+      padding: 5px 11px; border-radius: 7px; cursor: pointer;
+      border: 1px solid var(--line); background: #ffffff; color: var(--text);
+      transition: all 120ms ease; display: inline-flex; align-items: center; gap: 5px;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-strong); background: var(--soft); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; }
+    button.primary:hover:not(:disabled) { background: #103a57; border-color: #103a57; color: #ffffff; }
+    button.warn-btn { background: var(--warn-bg); border-color: #efc484; color: var(--warn); }
+    button.warn-btn:hover:not(:disabled) { background: #fce7c8; border-color: var(--warn); }
+    button.active-drift { background: #fff0db; border-color: var(--warn); color: var(--warn); }
+
+    /* Two columns */
+    .grid {
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px;
+      flex: 1; min-height: 0;
+    }
+    .pane {
+      display: flex; flex-direction: column; min-height: 0;
+      border: 1px solid var(--line); border-radius: 9px; background: var(--soft);
+      overflow: hidden;
+    }
+    .pane-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: #ffffff; border-bottom: 1px solid var(--line);
+    }
+    .pane-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
+    }
+    .clock {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+    }
+    .pane-body {
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      flex: 1; min-height: 0; overflow-y: auto;
+    }
+
+    /* Tool cards */
+    .tool-card {
+      background: #ffffff; border: 1px solid var(--line); border-radius: 8px;
+      padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 150ms ease;
+    }
+    .tool-card.st-done { border-left: 3px solid var(--ok); }
+    .tool-card.st-running { border-left: 3px solid var(--accent); }
+    .tool-card.st-interrupted { border-left: 3px solid var(--warn); }
+    .tool-card.st-cancelled { border-left: 3px solid #7c8694; }
+
+    .tool-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .tool-name {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--text);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tool-id { color: var(--muted); font-weight: 400; margin-right: 4px; }
+    .pill {
+      font-family: var(--mono); font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .pill-done { background: var(--ok-bg); color: var(--ok); }
+    .pill-running { background: #e8f1f8; color: var(--accent-strong); }
+    .pill-interrupted { background: var(--warn-bg); color: var(--warn); }
+    .pill-cancelled { background: #eceff3; color: #4b5563; }
+
+    .bar-track { height: 5px; background: #e9eef4; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 70ms linear; }
+    .bar-done { background: var(--ok); }
+    .bar-running { background: var(--accent); }
+    .bar-interrupted { background: #d97706; }
+    .bar-cancelled { background: #9ca3af; }
+
+    .tool-detail {
+      font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+      background: var(--soft); padding: 4px 7px; border-radius: 5px;
+      line-height: 1.4;
+    }
+
+    /* Drift card */
+    .drift-bar {
+      margin-top: auto; background: #ffffff; border: 1px dashed #d3dae3;
+      border-radius: 8px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .drift-bar.on { background: #fffaf2; border-style: solid; border-color: #efc484; }
+    .drift-info { font-size: 11.5px; color: var(--muted); }
+    .drift-bar.on .drift-info { color: #8a4208; }
+
+    /* Mode tabs */
+    .seg {
+      display: inline-flex; background: var(--soft); border: 1px solid var(--line);
+      border-radius: 7px; padding: 2px; gap: 2px;
+    }
+    .seg button {
+      border: none; background: transparent; padding: 3px 8px; font-size: 11px;
+      border-radius: 5px; color: var(--muted);
+    }
+    .seg button.active { background: #ffffff; color: var(--accent-strong); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .seg button.active.naive { color: var(--err); }
+
+    /* Telemetry strip */
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 8px 10px; background: #ffffff; border-bottom: 1px solid var(--line);
+    }
+    .metric {
+      border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; background: var(--soft);
+    }
+    .metric-k { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .metric-v { font-family: var(--mono); font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+    .metric.ok { background: var(--ok-bg); border-color: #bfe6d0; }
+    .metric.ok .metric-v { color: var(--ok); }
+    .metric.err { background: var(--err-bg); border-color: #f5c2be; }
+    .metric.err .metric-v { color: var(--err); }
+    .metric.warn { background: var(--warn-bg); border-color: #f4d3a1; }
+    .metric.warn .metric-v { color: var(--warn); }
+
+    /* Code output */
+    .code-wrap {
+      flex: 1; min-height: 0; background: var(--code-bg); color: var(--code-text);
+      font-family: var(--mono); font-size: 11px; line-height: 1.5;
+      padding: 10px 12px; overflow-y: auto; overflow-x: hidden; margin: 0;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .j-dim { color: #7e8ea3; }
+    .j-key { color: #8cc4f0; }
+    .j-str { color: #a7e2b9; }
+    .j-warn { color: #fbbf24; }
+    .j-err { color: #f87171; }
+    .j-hl { background: rgba(47, 111, 159, 0.25); display: block; margin: 0 -12px; padding: 0 12px; border-left: 2px solid #59a8e0; }
+    .j-hl-warn { background: rgba(217, 119, 6, 0.22); display: block; margin: 0 -12px; padding: 0 12px; border-left: 2px solid #f59e0b; }
+    .j-hl-err { background: rgba(220, 38, 38, 0.22); display: block; margin: 0 -12px; padding: 0 12px; border-left: 2px solid #ef4444; }
+
+    .foot-note {
+      font-size: 11px; color: var(--muted); display: flex; justify-content: space-between;
+      align-items: center; gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="title-group">
+        <span class="widget-title">Turn 41 · Parallel Tool-Call Lifecycle</span>
+        <span class="state-badge paused" id="stateBadge">PAUSED (MID-FLIGHT)</span>
+      </div>
+      <div class="controls">
+        <button id="btnRun" type="button">▶ Replay Live Turn</button>
+        <button id="btnPause" type="button" class="warn-btn" disabled>⏸ Pause Mid-Flight</button>
+        <button id="btnResume" type="button" class="primary">↻ Resume &amp; Reconcile</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: Runtime Execution -->
+      <section class="pane" aria-label="Runtime tool execution">
+        <div class="pane-head">
+          <span class="pane-title">1. Runtime State (Outside Model)</span>
+          <span class="clock" id="clock">t = 2.10s</span>
+        </div>
+        <div class="pane-body">
+          <div class="tool-card st-done" id="card1">
+            <div class="tool-top">
+              <span class="tool-name"><span class="tool-id">tc_01</span>read_file</span>
+              <span class="pill pill-done" id="pill1">COMPLETED</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill bar-done" id="bar1" style="width:100%"></div></div>
+            <div class="tool-detail" id="det1">src/state_machine.rs · 140 lines (4.2 KB) in 0.9s</div>
+          </div>
+
+          <div class="tool-card st-interrupted" id="card2">
+            <div class="tool-top">
+              <span class="tool-name"><span class="tool-id">tc_02</span>bash_build</span>
+              <span class="pill pill-interrupted" id="pill2">SIGTERM · 143</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill bar-interrupted" id="bar2" style="width:48%"></div></div>
+            <div class="tool-detail" id="det2">cargo test · 38 lines stdout · dirty target/.cargo-lock</div>
+          </div>
+
+          <div class="tool-card st-cancelled" id="card3">
+            <div class="tool-top">
+              <span class="tool-name"><span class="tool-id">tc_03</span>http_fetch</span>
+              <span class="pill pill-cancelled" id="pill3">ABORTED</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill bar-cancelled" id="bar3" style="width:32%"></div></div>
+            <div class="tool-detail" id="det3">/deploy/status · socket aborted pre-response (safe retry)</div>
+          </div>
+
+          <div class="drift-bar" id="driftBar">
+            <div class="drift-info" id="driftInfo">
+              <strong>Environment drift while paused:</strong> None
+            </div>
+            <button id="btnDrift" type="button">⚡ Inject Drift</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Reconstructed messages[] -->
+      <section class="pane" aria-label="Reconstructed messages payload">
+        <div class="pane-head">
+          <span class="pane-title">2. Reconstructed messages[]</span>
+          <div class="seg" role="group" aria-label="Harness mode">
+            <button id="modeHarness" class="active" type="button">✓ Reconciled</button>
+            <button id="modeNaive" type="button">✕ Naive</button>
+          </div>
+        </div>
+
+        <div class="metrics" id="metrics">
+          <div class="metric ok" id="mProto">
+            <div class="metric-k">API Protocol</div>
+            <div class="metric-v" id="mProtoV">VALID (3/3 paired)</div>
+          </div>
+          <div class="metric ok" id="mCache">
+            <div class="metric-k">KV-Cache Prefix</div>
+            <div class="metric-v" id="mCacheV">98% HIT (T1–T41)</div>
+          </div>
+          <div class="metric ok" id="mTruth">
+            <div class="metric-k">World Fidelity</div>
+            <div class="metric-v" id="mTruthV">TRUTHFUL</div>
+          </div>
+        </div>
+
+        <pre class="code-wrap" id="jsonView"></pre>
+      </section>
+    </div>
+
+    <div class="foot-note">
+      <span id="statusHint">Currently paused at t = 2.10s. Click <strong>Resume &amp; Reconcile</strong> or toggle <strong>Naive</strong> to compare.</span>
+      <span>Model is <em>not executing</em> during tool I/O or pause.</span>
+    </div>
+  </div>
+
+  <script>
+    const TOOLS = [
+      { id: 'tc_01', name: 'read_file', dur: 0.9, doneText: 'src/state_machine.rs · 140 lines (4.2 KB) in 0.9s' },
+      { id: 'tc_02', name: 'bash_build', dur: 4.4, doneText: 'cargo test · exit 0 · 24 tests passed in 4.4s' },
+      { id: 'tc_03', name: 'http_fetch', dur: 3.2, doneText: '/deploy/status · 200 OK · release v1.14.2 healthy' }
+    ];
+
+    let phase = 'paused'; // 'running' | 'paused' | 'resumed' | 'completed'
+    let elapsed = 2.10;
+    let drift = false;
+    let mode = 'reconciled'; // 'reconciled' | 'naive'
+    let timer = null;
+    let states = [
+      { st: 'done', pct: 100 },
+      { st: 'interrupted', pct: 48 },
+      { st: 'cancelled', pct: 32 }
+    ];
+
+    const el = id => document.getElementById(id);
+
+    function applyCard(idx, stateObj) {
+      const i = idx + 1;
+      const card = el('card' + i);
+      const pill = el('pill' + i);
+      const bar = el('bar' + i);
+      const det = el('det' + i);
+      card.className = 'tool-card st-' + stateObj.st;
+      bar.style.width = Math.min(100, Math.round(stateObj.pct)) + '%';
+
+      if (stateObj.st === 'done') {
+        pill.className = 'pill pill-done';
+        pill.textContent = 'COMPLETED';
+        bar.className = 'bar-fill bar-done';
+        det.textContent = TOOLS[idx].doneText;
+      } else if (stateObj.st === 'running') {
+        pill.className = 'pill pill-running';
+        pill.textContent = 'RUNNING';
+        bar.className = 'bar-fill bar-running';
+        det.textContent = idx === 0 ? 'Reading src/state_machine.rs…'
+          : idx === 1 ? `Compiling crate (${Math.max(4, Math.round(stateObj.pct * 0.8))} lines stdout)…`
+          : 'Awaiting upstream HTTP response…';
+      } else if (stateObj.st === 'interrupted') {
+        pill.className = 'pill pill-interrupted';
+        pill.textContent = idx === 1 ? 'SIGTERM · 143' : 'INTERRUPTED';
+        bar.className = 'bar-fill bar-interrupted';
+        const lines = Math.max(6, Math.round(stateObj.pct * 0.8));
+        det.textContent = idx === 1
+          ? `cargo test · ${lines} lines stdout · dirty target/.cargo-lock`
+          : 'src/state_machine.rs · interrupted mid-read before EOF';
+      } else {
+        pill.className = 'pill pill-cancelled';
+        pill.textContent = 'ABORTED';
+        bar.className = 'bar-fill bar-cancelled';
+        det.textContent = '/deploy/status · socket aborted pre-response (safe retry)';
+      }
+    }
+
+    function renderAll() {
+      el('clock').textContent = `t = ${elapsed.toFixed(2)}s`;
+      states.forEach((s, idx) => applyCard(idx, s));
+
+      const badge = el('stateBadge');
+      if (phase === 'running') {
+        badge.className = 'state-badge running';
+        badge.textContent = 'EXECUTING_TOOLS';
+      } else if (phase === 'paused') {
+        badge.className = 'state-badge paused';
+        badge.textContent = 'PAUSED (MID-FLIGHT)';
+      } else if (phase === 'resumed') {
+        badge.className = 'state-badge resumed';
+        badge.textContent = 'RESUMED · READY FOR TURN 42';
+      } else {
+        badge.className = 'state-badge resumed';
+        badge.textContent = 'ALL TOOLS COMPLETED';
+      }
+
+      el('btnPause').disabled = phase !== 'running';
+      el('btnResume').disabled = phase !== 'paused';
+      el('btnDrift').disabled = phase === 'running';
+      el('btnDrift').className = drift ? 'active-drift' : '';
+      el('btnDrift').textContent = drift ? '⚡ Drift Active' : '⚡ Inject Drift';
+      el('driftBar').className = drift ? 'drift-bar on' : 'drift-bar';
+      el('driftInfo').innerHTML = drift
+        ? '<strong>Drift detected:</strong> User edited <code>src/state_machine.rs</code> (+12/−4 lines)'
+        : '<strong>Environment drift while paused:</strong> None';
+
+      el('modeHarness').className = mode === 'reconciled' ? 'active' : '';
+      el('modeNaive').className = mode === 'naive' ? 'active naive' : '';
+
+      renderJsonAndMetrics();
+    }
+
+    function renderJsonAndMetrics() {
+      const mProto = el('mProto'), mProtoV = el('mProtoV');
+      const mCache = el('mCache'), mCacheV = el('mCacheV');
+      const mTruth = el('mTruth'), mTruthV = el('mTruthV');
+      const hint = el('statusHint');
+
+      const completedCount = states.filter(s => s.st === 'done').length;
+      const hasIncomplete = completedCount < 3;
+
+      if (phase === 'running') {
+        mProto.className = 'metric warn'; mProtoV.textContent = `PENDING (${completedCount}/3)`;
+        mCache.className = 'metric ok'; mCacheV.textContent = '98% HIT (T1–T41)';
+        mTruth.className = 'metric ok'; mTruthV.textContent = 'IN-FLIGHT';
+        hint.innerHTML = 'Tools executing asynchronously. Click <strong>Pause Mid-Flight</strong> at any instant to interrupt!';
+      } else if (mode === 'naive' && hasIncomplete) {
+        mProto.className = 'metric err'; mProtoV.textContent = `400 ERROR (${completedCount}/3)`;
+        mCache.className = 'metric err'; mCacheV.textContent = '0% MISS if pruned';
+        mTruth.className = 'metric err'; mTruthV.textContent = drift ? 'STALE + DIRTY FS' : 'DROPPED STATE';
+        hint.innerHTML = '<strong>Naive failure:</strong> Missing <code>tool_result</code> breaks API schema; deleting Turn 41 busts KV-cache and hides dirty disk state.';
+      } else {
+        mProto.className = 'metric ok'; mProtoV.textContent = 'VALID (3/3 paired)';
+        mCache.className = 'metric ok'; mCacheV.textContent = '98% HIT (T1–T41)';
+        mTruth.className = 'metric ok'; mTruthV.textContent = drift ? 'TRUTHFUL + DRIFT' : 'TRUTHFUL';
+        if (phase === 'paused') {
+          hint.innerHTML = 'Previewing reconciliation plan. Click <strong>Resume &amp; Reconcile</strong> to emit Turn 42, or toggle <strong>Naive</strong>.';
+        } else if (phase === 'resumed') {
+          hint.innerHTML = '<strong>Reconciled!</strong> Model wakes up on Turn 42 with valid message invariants, intact KV-cache, and exact world state.';
+        } else {
+          hint.innerHTML = 'All 3 tools finished cleanly before pause. Click <strong>Replay Live Turn</strong> and hit <strong>Pause</strong> earlier to see interruption reconciliation.';
+        }
+      }
+
+      const lines = [];
+      lines.push('<span class="j-dim">// Turns 1..40 untouched → prompt-cache prefix preserved</span>');
+      lines.push('{ <span class="j-key">"role"</span>: <span class="j-str">"assistant"</span>, <span class="j-key">"tool_calls"</span>: [<span class="j-str">"tc_01"</span>, <span class="j-str">"tc_02"</span>, <span class="j-str">"tc_03"</span>] },');
+
+      if (phase === 'running') {
+        lines.push('<span class="j-dim">// Harness holding Turn 42 until all 3 tool calls settle or pause fires...</span>');
+        states.forEach((s, i) => {
+          const stLabel = s.st === 'done' ? '<span class="j-str">"completed"</span>' : '<span class="j-warn">"running..."</span>';
+          lines.push(`  { <span class="j-key">"tool_call_id"</span>: <span class="j-str">"${TOOLS[i].id}"</span>, <span class="j-key">"status"</span>: ${stLabel} },`);
+        });
+      } else if (mode === 'naive' && hasIncomplete) {
+        states.forEach((s, i) => {
+          if (s.st === 'done') {
+            lines.push(`{ <span class="j-key">"role"</span>: <span class="j-str">"tool"</span>, <span class="j-key">"id"</span>: <span class="j-str">"${TOOLS[i].id}"</span>, <span class="j-key">"content"</span>: <span class="j-str">"140 lines..."</span> },`);
+          } else {
+            lines.push(`<span class="j-hl-err"><span class="j-err">// MISSING tool_result for "${TOOLS[i].id}" (${TOOLS[i].name})</span></span>`);
+          }
+        });
+        lines.push('<span class="j-hl-err"><span class="j-err">// → API 400 BadRequest: every tool_use must have a matching tool_result</span></span>');
+        if (drift) {
+          lines.push('<span class="j-hl-err"><span class="j-err">// → Silent drift: model still assumes stale src/state_machine.rs!</span></span>');
+        }
+      } else {
+        const hlCls = phase === 'resumed' ? 'j-hl' : '';
+        states.forEach((s, i) => {
+          if (s.st === 'done') {
+            const content = i === 0 ? '"140 lines of src/state_machine.rs"'
+              : i === 1 ? '"Exit 0: 24 tests passed"'
+              : '"200 OK: release v1.14.2 healthy"';
+            lines.push(`{ <span class="j-key">"role"</span>: <span class="j-str">"tool"</span>, <span class="j-key">"id"</span>: <span class="j-str">"${TOOLS[i].id}"</span>, <span class="j-key">"status"</span>: <span class="j-str">"ok"</span>, <span class="j-key">"output"</span>: <span class="j-str">${content}</span> },`);
+          } else if (s.st === 'interrupted') {
+            const partialLines = Math.max(6, Math.round(s.pct * 0.8));
+            const row = `{ <span class="j-key">"role"</span>: <span class="j-str">"tool"</span>, <span class="j-key">"id"</span>: <span class="j-str">"${TOOLS[i].id}"</span>, <span class="j-key">"status"</span>: <span class="j-warn">"interrupted_by_user"</span>, <span class="j-key">"signal"</span>: <span class="j-warn">"SIGTERM(143)"</span>, <span class="j-key">"partial_stdout_lines"</span>: ${partialLines}, <span class="j-key">"dirty_artifacts"</span>: [<span class="j-str">"target/.cargo-lock"</span>] },`;
+            lines.push(hlCls ? `<span class="${hlCls}">${row}</span>` : `<span class="j-hl-warn">${row}</span>`);
+          } else {
+            const row = `{ <span class="j-key">"role"</span>: <span class="j-str">"tool"</span>, <span class="j-key">"id"</span>: <span class="j-str">"${TOOLS[i].id}"</span>, <span class="j-key">"status"</span>: <span class="j-warn">"cancelled_before_response"</span>, <span class="j-key">"side_effects"</span>: <span class="j-str">"none_expected"</span> },`;
+            lines.push(hlCls ? `<span class="${hlCls}">${row}</span>` : `<span class="j-hl-warn">${row}</span>`);
+          }
+        });
+        if (drift) {
+          const driftRow = `{ <span class="j-key">"role"</span>: <span class="j-str">"user"</span>, <span class="j-key">"runtime_event"</span>: <span class="j-warn">"env_drift_during_pause"</span>, <span class="j-key">"modified_files"</span>: [<span class="j-str">"src/state_machine.rs (+12/-4)"</span>] }`;
+          lines.push(`<span class="j-hl-warn">${driftRow}</span>`);
+        }
+        if (phase === 'resumed') {
+          lines.push('<span class="j-hl"><span class="j-str">// ✓ Dispatched to LLM API for Turn 42 (cache prefix intact)</span></span>');
+        }
+      }
+
+      el('jsonView').innerHTML = lines.join('\n');
+    }
+
+    function stopTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function startRun() {
+      stopTimer();
+      phase = 'running';
+      elapsed = 0;
+      drift = false;
+      states = [
+        { st: 'running', pct: 0 },
+        { st: 'running', pct: 0 },
+        { st: 'running', pct: 0 }
+      ];
+      renderAll();
+      const dt = 0.05;
+      timer = setInterval(() => {
+        elapsed += dt;
+        let allDone = true;
+        TOOLS.forEach((t, i) => {
+          const pct = Math.min(100, (elapsed / t.dur) * 100);
+          if (pct >= 100) {
+            states[i] = { st: 'done', pct: 100 };
+          } else {
+            states[i] = { st: 'running', pct };
+            allDone = false;
+          }
+        });
+        if (allDone) {
+          stopTimer();
+          phase = 'completed';
+        }
+        renderAll();
+      }, 50);
+    }
+
+    function pauseNow() {
+      if (phase !== 'running') return;
+      stopTimer();
+      phase = 'paused';
+      states = states.map((s, idx) => {
+        if (s.st === 'done') return s;
+        if (idx === 2) return { st: 'cancelled', pct: s.pct };
+        return { st: 'interrupted', pct: s.pct };
+      });
+      renderAll();
+    }
+
+    function resumeNow() {
+      if (phase !== 'paused') return;
+      phase = 'resumed';
+      mode = 'reconciled';
+      renderAll();
+    }
+
+    el('btnRun').addEventListener('click', startRun);
+    el('btnPause').addEventListener('click', pauseNow);
+    el('btnResume').addEventListener('click', resumeNow);
+    el('btnDrift').addEventListener('click', () => {
+      if (phase === 'running') return;
+      drift = !drift;
+      renderAll();
+    });
+    el('modeHarness').addEventListener('click', () => { mode = 'reconciled'; renderAll(); });
+    el('modeNaive').addEventListener('click', () => { mode = 'naive'; renderAll(); });
+
+    renderAll();
+  </script>
+</body>
+</html>
