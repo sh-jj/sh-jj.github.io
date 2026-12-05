@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="Automated TAP synthesis, formal verification, differential testing, and harness deployment pipeline">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 13px; font-weight: 700; fill: #1f2937; }
+      .subtitle { font-size: 10.5px; font-weight: 600; fill: #6b7280; letter-spacing: 0.6px; text-transform: uppercase; }
+      .node-title { font-size: 12px; font-weight: 700; fill: #1f2937; }
+      .node-sub { font-size: 10.2px; font-weight: 500; fill: #52606d; }
+      .chip { font-size: 9.8px; font-weight: 600; }
+      .edge-label { font-size: 9.8px; font-weight: 600; fill: #52606d; }
+    </style>
+
+    <marker id="arr-neutral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#2b547e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-sage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#3b7a68" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#b85449" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- Crisp academic white canvas -->
+  <rect x="0" y="0" width="960" height="440" rx="10" fill="#ffffff"/>
+
+  <!-- Subtle stage zone backgrounds -->
+  <!-- Zone 1: Frozen Contract -->
+  <rect x="16" y="18" width="184" height="404" rx="8" fill="#fafbfc" stroke="#e5e9f0" stroke-width="1"/>
+  <text x="108" y="40" text-anchor="middle" class="sans subtitle">1. Frozen Contract</text>
+
+  <!-- Zone 2: Verification-Driven Synthesis (Agent-Driven Iteration) -->
+  <rect x="216" y="18" width="492" height="404" rx="8" fill="#fafbfc" stroke="#e5e9f0" stroke-width="1"/>
+  <text x="462" y="40" text-anchor="middle" class="sans subtitle">2. Verification-Driven Synthesis &amp; Translation (Agent-Driven Loop)</text>
+
+  <!-- Zone 3: Runtime Harness -->
+  <rect x="724" y="18" width="220" height="404" rx="8" fill="#fafbfc" stroke="#e5e9f0" stroke-width="1"/>
+  <text x="834" y="40" text-anchor="middle" class="sans subtitle">3. Runtime Harness</text>
+
+  <!-- ==================== ZONE 1: ENTERPRISE INPUTS ==================== -->
+  <!-- Multi-domain pills -->
+  <g transform="translate(30, 62)">
+    <rect x="0" y="0" width="48" height="22" rx="11" fill="#ffffff" stroke="#d5dde6" stroke-width="1"/>
+    <text x="24" y="14.5" text-anchor="middle" class="sans chip" fill="#475569">Bank</text>
+
+    <rect x="54" y="0" width="54" height="22" rx="11" fill="#ffffff" stroke="#d5dde6" stroke-width="1"/>
+    <text x="81" y="14.5" text-anchor="middle" class="sans chip" fill="#475569">Health</text>
+
+    <rect x="114" y="0" width="42" height="22" rx="11" fill="#ffffff" stroke="#d5dde6" stroke-width="1"/>
+    <text x="135" y="14.5" text-anchor="middle" class="sans chip" fill="#475569">DMV</text>
+  </g>
+  <text x="108" y="100" text-anchor="middle" class="sans node-sub">Per-organization SOPs</text>
+
+  <!-- Down connector from pills to Frozen Contract -->
+  <line x1="108" y1="107" x2="108" y2="128" stroke="#64748b" stroke-width="1.35" marker-end="url(#arr-neutral)"/>
+
+  <!-- Primary Contract Card (Slate Blue focus) -->
+  <g transform="translate(28, 134)">
+    <rect x="0" y="0" width="160" height="118" rx="7" fill="#ffffff" stroke="#2b547e" stroke-width="1.5"/>
+    <rect x="0" y="0" width="4" height="118" rx="2" fill="#2b547e"/>
+
+    <!-- Lock icon (1.35px) -->
+    <g transform="translate(16, 15)" fill="none" stroke="#2b547e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="8" width="12" height="9" rx="1.8"/>
+      <path d="M5 8 V5.5 a3 3 0 0 1 6 0 V8"/>
+      <circle cx="8" cy="12.5" r="0.8" fill="#2b547e"/>
+    </g>
+    <text x="38" y="27" class="sans node-title" fill="#2b547e">Lean 4 Contract</text>
+    <text x="15" y="48" class="mono" font-size="9.4" font-weight="500" fill="#334155">PluginSafe ∧ PluginLive</text>
+    <text x="15" y="64" class="mono" font-size="9.4" font-weight="500" fill="#334155">SystemSafe (τ)</text>
+
+    <!-- Hash chip -->
+    <rect x="16" y="79" width="128" height="24" rx="4" fill="#f0f4f8" stroke="#c6d6e6" stroke-width="1"/>
+    <text x="80" y="94.5" text-anchor="middle" class="mono chip" fill="#2b547e">statement.sha256</text>
+  </g>
+
+  <!-- Supporting context card -->
+  <g transform="translate(28, 272)">
+    <rect x="0" y="0" width="160" height="86" rx="7" fill="#ffffff" stroke="#d5dde6" stroke-width="1.2"/>
+    <!-- Document icon -->
+    <g transform="translate(15, 14)" fill="none" stroke="#52606d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 2 H10 L14 6 V16 H3 Z"/>
+      <path d="M10 2 V6 H14"/>
+      <line x1="5.5" y1="9.5" x2="11.5" y2="9.5"/>
+      <line x1="5.5" y1="12.5" x2="9.5" y2="12.5"/>
+    </g>
+    <text x="36" y="26" class="sans node-title">Schemas &amp; Docs</text>
+    <text x="15" y="46" class="sans node-sub">• Tool &amp; dsh interfaces</text>
+    <text x="15" y="62" class="sans node-sub">• NL requirements</text>
+    <text x="15" y="76" class="sans" font-size="9.2" font-style="italic" fill="#6b7280">(Lean spec authoritative)</text>
+  </g>
+
+  <!-- Trust boundary badge at bottom of Zone 1 -->
+  <rect x="34" y="380" width="148" height="24" rx="12" fill="#f0f4f8" stroke="#c6d6e6" stroke-width="1"/>
+  <text x="108" y="395.5" text-anchor="middle" class="sans chip" fill="#2b547e">Human-Audited TCB</text>
+
+  <!-- ==================== ZONE 2: SYNTHESIS, PROOF & DIFF TEST ==================== -->
+
+  <!-- Coding Agent Hub (Left of Zone 2) -->
+  <g transform="translate(232, 168)">
+    <rect x="0" y="0" width="142" height="106" rx="8" fill="#ffffff" stroke="#2b547e" stroke-width="1.5"/>
+    <!-- Terminal / Agent icon -->
+    <g transform="translate(59, 14)" fill="none" stroke="#2b547e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="1" y="2" width="22" height="16" rx="2.5"/>
+      <path d="M6 8 L9.5 10.5 L6 13"/>
+      <line x1="12" y1="13" x2="17" y2="13"/>
+    </g>
+    <text x="71" y="51" text-anchor="middle" class="sans node-title" fill="#2b547e">Coding Agent</text>
+    <text x="71" y="68" text-anchor="middle" class="sans node-sub">Untrusted synthesizer</text>
+    <rect x="16" y="77" width="110" height="19" rx="4" fill="#f8fafc" stroke="#dfe5ec" stroke-width="1"/>
+    <text x="71" y="89.5" text-anchor="middle" class="sans" font-size="9.2" font-weight="600" fill="#64748b">Iterative repair loop</text>
+  </g>
+
+  <!-- Connectors from Zone 1 to Coding Agent -->
+  <path d="M 188 193 L 226 193" fill="none" stroke="#2b547e" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <path d="M 188 315 L 208 315 L 208 242 L 226 242" fill="none" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-neutral)"/>
+
+  <!-- UPPER TRACK: Stage A — Lean Guard + Formal Gate -->
+  <!-- Stage A Header tag -->
+  <text x="548" y="77" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#3b7a68">STAGE A · FORMAL VERIFICATION</text>
+
+  <!-- Executable Lean Guard + Proof Card -->
+  <g transform="translate(404, 86)">
+    <rect x="0" y="0" width="136" height="86" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25"/>
+    <!-- Code brackets icon -->
+    <g transform="translate(12, 13)" fill="none" stroke="#334155" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 4 L2 8 L6 12"/>
+      <path d="M12 4 L16 8 L12 12"/>
+      <line x1="10.5" y1="3" x2="7.5" y2="13"/>
+    </g>
+    <text x="34" y="25" class="sans node-title">Lean Guard</text>
+    <text x="12" y="45" class="mono node-sub">Impl.plug</text>
+    <text x="12" y="61" class="mono node-sub">pluginPasses</text>
+    <text x="12" y="75" class="mono node-sub">systemPasses</text>
+  </g>
+
+  <!-- Formal Gate Card (fh check, Sage focus) -->
+  <g transform="translate(562, 86)">
+    <rect x="0" y="0" width="132" height="104" rx="7" fill="#f1f7f5" stroke="#3b7a68" stroke-width="1.5"/>
+    <!-- Shield-check icon -->
+    <g transform="translate(11, 13)" fill="none" stroke="#3b7a68" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 1.5 L14.5 4 V8.5 C14.5 12.5 11.7 15.2 8 16.5 C4.3 15.2 1.5 12.5 1.5 8.5 V4 Z"/>
+      <path d="M5.2 9 L7.2 11 L11 7"/>
+    </g>
+    <text x="32" y="25" class="sans node-title" fill="#2c5e50">fh check</text>
+    <text x="12" y="44" class="sans node-sub" fill="#2c5e50">✓ Contract SHA-256</text>
+    <text x="12" y="59" class="sans node-sub" fill="#2c5e50">✓ Zero sorry &amp; axioms</text>
+    <text x="12" y="74" class="sans node-sub" fill="#2c5e50">✓ Computable binary</text>
+    <text x="12" y="89" class="sans node-sub" fill="#2c5e50">✓ Mutation checks</text>
+  </g>
+
+  <!-- Coding Agent -> Lean Guard -> fh check -->
+  <path d="M 303 168 L 303 129 L 398 129" fill="none" stroke="#2b547e" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <text x="348" y="122" text-anchor="middle" class="sans edge-label">1. Synthesize</text>
+
+  <line x1="540" y1="129" x2="556" y2="129" stroke="#3b7a68" stroke-width="1.4" marker-end="url(#arr-sage)"/>
+
+  <!-- Repair feedback arrow: fh check -> Coding Agent (dashed muted coral) -->
+  <path d="M 628 86 L 628 54 L 274 54 L 274 162" fill="none" stroke="#b85449" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-coral)"/>
+  <rect x="370" y="45" width="166" height="17" rx="4" fill="#fbf3f2" stroke="#e4c2be" stroke-width="0.9"/>
+  <text x="453" y="56.5" text-anchor="middle" class="sans chip" fill="#b85449">Diagnostics / Fail → Repair</text>
+
+  <!-- LOWER TRACK: Stage B — TS Translation + Differential Testing -->
+  <text x="548" y="236" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#2b547e">STAGE B · TRANSLATION &amp; DIFF TESTING</text>
+
+  <!-- TS Plugin Card -->
+  <g transform="translate(404, 246)">
+    <rect x="0" y="0" width="136" height="86" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25"/>
+    <!-- TS badge icon -->
+    <g transform="translate(12, 13)">
+      <rect x="0" y="0" width="18" height="16" rx="3" fill="#f0f4f8" stroke="#2b547e" stroke-width="1.25"/>
+      <text x="9" y="11.5" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" fill="#2b547e">TS</text>
+    </g>
+    <text x="36" y="25" class="sans node-title">TS Plugin</text>
+    <text x="12" y="45" class="mono node-sub">plugin.ts</text>
+    <text x="12" y="61" class="sans node-sub">Guard.decide(call)</text>
+    <text x="12" y="75" class="sans node-sub">Guard.observe(log)</text>
+  </g>
+
+  <!-- Differential Tester Card -->
+  <g transform="translate(562, 246)">
+    <rect x="0" y="0" width="132" height="104" rx="7" fill="#ffffff" stroke="#2b547e" stroke-width="1.5"/>
+    <!-- Compare / Equals icon -->
+    <g transform="translate(11, 13)" fill="none" stroke="#2b547e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 6 H14 M11 3 L14 6 L11 9"/>
+      <path d="M14 13 H2 M5 10 L2 13 L5 16"/>
+    </g>
+    <text x="32" y="25" class="sans node-title" fill="#2b547e">Diff Testing</text>
+    <text x="12" y="45" class="sans node-sub">Lean oracle vs. TS</text>
+    <text x="12" y="61" class="sans node-sub">Structured histories</text>
+    <rect x="12" y="72" width="108" height="21" rx="4" fill="#f1f7f5" stroke="#b6d4cb" stroke-width="1"/>
+    <text x="66" y="85.5" text-anchor="middle" class="sans chip" fill="#2c5e50">Exact Match (100%)</text>
+  </g>
+
+  <!-- Verified Lean Oracle drop-down arrow: fh check -> Diff Testing -->
+  <line x1="628" y1="190" x2="628" y2="240" stroke="#3b7a68" stroke-width="1.5" marker-end="url(#arr-sage)"/>
+  <rect x="577" y="201" width="102" height="18" rx="4" fill="#f1f7f5" stroke="#b6d4cb" stroke-width="0.9"/>
+  <text x="628" y="213.5" text-anchor="middle" class="sans chip" fill="#2c5e50">Verified Oracle</text>
+
+  <!-- Coding Agent -> TS Plugin -> Diff Testing -->
+  <path d="M 303 274 L 303 292 L 398 292" fill="none" stroke="#2b547e" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <text x="348" y="285" text-anchor="middle" class="sans edge-label">2. Translate</text>
+
+  <line x1="540" y1="292" x2="556" y2="292" stroke="#2b547e" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+
+  <!-- Diff mismatch feedback arrow: Diff Testing -> Coding Agent (dashed muted coral) -->
+  <path d="M 628 350 L 628 386 L 274 386 L 274 280" fill="none" stroke="#b85449" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-coral)"/>
+  <rect x="380" y="377" width="150" height="17" rx="4" fill="#fbf3f2" stroke="#e4c2be" stroke-width="0.9"/>
+  <text x="455" y="389" text-anchor="middle" class="sans chip" fill="#b85449">Mismatch → Fix TS</text>
+
+  <!-- ==================== ZONE 3: DEPLOYED RUNTIME HARNESS ==================== -->
+  <!-- DeepSeek-Harness Container -->
+  <g transform="translate(742, 62)">
+    <rect x="0" y="0" width="184" height="310" rx="8" fill="#ffffff" stroke="#d5dde6" stroke-width="1.3"/>
+    <text x="92" y="22" text-anchor="middle" class="sans node-title">DeepSeek-Harness</text>
+    <text x="92" y="36" text-anchor="middle" class="sans" font-size="9.5" fill="#6b7280">Core &amp; base LLM untouched</text>
+
+    <!-- Untrusted LLM Box -->
+    <g transform="translate(14, 48)">
+      <rect x="0" y="0" width="156" height="44" rx="6" fill="#fafbfc" stroke="#cbd5e1" stroke-width="1.1"/>
+      <!-- Neural dots icon -->
+      <g transform="translate(12, 13)" fill="none" stroke="#64748b" stroke-width="1.3">
+        <circle cx="3" cy="4" r="2"/>
+        <circle cx="3" cy="14" r="2"/>
+        <circle cx="14" cy="9" r="2"/>
+        <line x1="5" y1="5" x2="12" y2="8.2"/>
+        <line x1="5" y1="13" x2="12" y2="9.8"/>
+      </g>
+      <text x="35" y="20" class="sans node-title">Runtime LLM</text>
+      <text x="35" y="34" class="sans node-sub">Untrusted proposer</text>
+    </g>
+
+    <!-- Arrow down to TAP Gate -->
+    <line x1="92" y1="92" x2="92" y2="112" stroke="#64748b" stroke-width="1.3" marker-end="url(#arr-neutral)"/>
+
+    <!-- Mounted Verified TAP Card (Hero Focus: Slate Blue + Sage badge) -->
+    <g transform="translate(14, 118)">
+      <rect x="0" y="0" width="156" height="106" rx="7" fill="#f0f4f8" stroke="#2b547e" stroke-width="1.6"/>
+      <rect x="0" y="0" width="4" height="106" rx="2" fill="#2b547e"/>
+
+      <!-- Verified Shield icon -->
+      <g transform="translate(12, 12)" fill="none" stroke="#3b7a68" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 1.5 L13 3.8 V8 C13 11.4 10.4 14 7 15.2 C3.6 14 1 11.4 1 8 V3.8 Z"/>
+        <path d="M4.5 8.3 L6.3 10.1 L9.8 6.5"/>
+      </g>
+      <text x="31" y="24" class="sans node-title" fill="#2b547e">Hot-Pluggable TAP</text>
+      <text x="12" y="44" class="mono node-sub" fill="#1e3a5f">ctx.tools.guard</text>
+      <text x="12" y="58" class="sans" font-size="9.5" fill="#475569">Monotonic deny-only gate</text>
+      <text x="12" y="74" class="mono node-sub" fill="#1e3a5f">tools/result</text>
+      <text x="12" y="88" class="sans" font-size="9.5" fill="#475569">Frozen log observer</text>
+    </g>
+
+    <!-- Arrow down to External Tools -->
+    <line x1="92" y1="224" x2="92" y2="246" stroke="#3b7a68" stroke-width="1.4" marker-end="url(#arr-sage)"/>
+
+    <!-- Protected External APIs -->
+    <g transform="translate(14, 252)">
+      <rect x="0" y="0" width="156" height="44" rx="6" fill="#f1f7f5" stroke="#3b7a68" stroke-width="1.25"/>
+      <!-- Database / Bank icon -->
+      <g transform="translate(12, 13)" fill="none" stroke="#3b7a68" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="8" cy="4" rx="6.5" ry="2.5"/>
+        <path d="M1.5 4 V14 C1.5 15.4 4.4 16.5 8 16.5 C11.6 16.5 14.5 15.4 14.5 14 V4"/>
+        <path d="M1.5 9 C1.5 10.4 4.4 11.5 8 11.5 C11.6 11.5 14.5 10.4 14.5 9"/>
+      </g>
+      <text x="34" y="20" class="sans node-title" fill="#2c5e50">External Tools</text>
+      <text x="34" y="34" class="sans node-sub" fill="#2c5e50">SOP-protected APIs</text>
+    </g>
+  </g>
+
+  <!-- Arrow from Diff Testing PASS directly to mounted Hot-Pluggable TAP slot (drawn on top) -->
+  <path d="M 694 298 L 716 298 L 716 233 L 751 233" fill="none" stroke="#3b7a68" stroke-width="1.6" marker-end="url(#arr-sage)"/>
+
+  <!-- Runtime Guarantee badge at bottom of Zone 3 -->
+  <rect x="748" y="380" width="172" height="24" rx="12" fill="#f1f7f5" stroke="#b6d4cb" stroke-width="1"/>
+  <text x="834" y="395.5" text-anchor="middle" class="sans chip" fill="#2c5e50">No Runtime Trust in LLM</text>
+</svg>

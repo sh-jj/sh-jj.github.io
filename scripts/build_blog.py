@@ -300,6 +300,9 @@ def render_markdown_body(body_md, bib_entries, asset_prefix='../'):
 
     text = re.sub(r'`([^`\n]+)`', replace_inline_code, text)
 
+    # Strip standard Markdown/HTML comments outside code blocks
+    text = re.sub(r'<!--[\s\S]*?-->', '', text)
+
     def replace_display_math(match):
         return stash(f'<div class="math-display">$$\n{match.group(1).strip()}\n$$</div>')
 

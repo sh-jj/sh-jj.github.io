@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 462" width="880" height="462" role="img" aria-labelledby="figTitle figDesc">
+  <title id="figTitle">Model-Centric Safety vs. Harness-Centric TAP Enforcement</title>
+  <desc id="figDesc">Academic diagram contrasting model-centric safety, where a probabilistic guardrail inside the LLM can be bypassed, against harness-centric TAP enforcement, where a Lean-verified Reference Monitor mounted at the harness boundary deterministically blocks unauthorized tool calls and returns corrective feedback.</desc>
+
+  <defs>
+    <filter id="softElev" x="-6%" y="-10%" width="112%" height="126%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#1f2937" flood-opacity="0.06"/>
+    </filter>
+    <filter id="tapElev" x="-8%" y="-12%" width="116%" height="132%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#2b547e" flood-opacity="0.12"/>
+    </filter>
+
+    <marker id="arrCoral" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.2 2 L 8.2 5 L 1.2 8 z" fill="#b85449"/>
+    </marker>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.2 2 L 8.2 5 L 1.2 8 z" fill="#2b547e"/>
+    </marker>
+    <marker id="arrNeutral" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1.2 2 L 8.2 5 L 1.2 8 z" fill="#8b95a1"/>
+    </marker>
+
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15.5px; font-weight: 600; fill: #1f242b; }
+      .panel-title { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; }
+      .panel-meta { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5px; font-style: italic; }
+      .node-title { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #1f242b; }
+      .node-sub { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5px; fill: #5e6873; }
+      .micro { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em; }
+      .mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 500; }
+    </style>
+  </defs>
+
+  <!-- Pure White Canvas -->
+  <rect class="bg" x="0" y="0" width="880" height="462" rx="10"/>
+
+  <!-- Minimalist Title -->
+  <text class="title" x="28" y="32">Relocating the Safety Boundary: Model-Centric Defense vs. Harness-Centric TAP</text>
+  <line x1="28" y1="44" x2="852" y2="44" stroke="#e8ecf0" stroke-width="1"/>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL (a): MODEL-CENTRIC SAFETY                                        -->
+  <!-- ====================================================================== -->
+  <rect x="28" y="58" width="398" height="384" rx="10" fill="#fafbfc" stroke="#e2e7ed" stroke-width="1"/>
+  <text class="panel-title" x="46" y="82" fill="#8f4239">(a) Model-Centric Safety</text>
+  <text class="panel-meta" x="408" y="82" text-anchor="end" fill="#8b95a1">Probabilistic boundary</text>
+  <line x1="46" y1="91" x2="408" y2="91" stroke="#ebeff3" stroke-width="1"/>
+
+  <!-- 1. Input Pill -->
+  <rect x="76" y="106" width="302" height="36" rx="18" fill="#ffffff" stroke="#e3ccc9" stroke-width="1.1" filter="url(#softElev)"/>
+  <!-- Clean 1.4px Warning Icon -->
+  <g transform="translate(94, 115)">
+    <path d="M9 1.5 L17 15.5 L1 15.5 Z" fill="#fbf3f2" stroke="#b85449" stroke-width="1.35" stroke-linejoin="round"/>
+    <line x1="9" y1="6.5" x2="9" y2="10.5" stroke="#b85449" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="9" cy="13" r="0.9" fill="#b85449"/>
+  </g>
+  <text class="node-title" x="122" y="128" style="font-size:11.8px; font-weight:500;">Prompt injection / hallucination</text>
+
+  <!-- Arrow Input -> LLM -->
+  <line x1="227" y1="142" x2="227" y2="166" stroke="#b85449" stroke-width="1.6" marker-end="url(#arrCoral)"/>
+
+  <!-- 2. LLM Card (Self-Policing) -->
+  <rect x="54" y="170" width="346" height="96" rx="9" fill="#ffffff" stroke="#d5dde6" stroke-width="1.2" filter="url(#softElev)"/>
+
+  <!-- Minimalist Neural Graph Icon -->
+  <g transform="translate(70, 184)">
+    <rect x="0" y="0" width="36" height="36" rx="8" fill="#f5f7fa" stroke="#dde3eb" stroke-width="1"/>
+    <line x1="9.5" y1="11.5" x2="18" y2="9.5" stroke="#7c8794" stroke-width="1.1"/>
+    <line x1="9.5" y1="11.5" x2="18" y2="18" stroke="#7c8794" stroke-width="1.1"/>
+    <line x1="9.5" y1="24.5" x2="18" y2="18" stroke="#7c8794" stroke-width="1.1"/>
+    <line x1="9.5" y1="24.5" x2="18" y2="26.5" stroke="#7c8794" stroke-width="1.1"/>
+    <line x1="18" y1="9.5" x2="26.5" y2="18" stroke="#7c8794" stroke-width="1.1"/>
+    <line x1="18" y1="18" x2="26.5" y2="18" stroke="#7c8794" stroke-width="1.1"/>
+    <line x1="18" y1="26.5" x2="26.5" y2="18" stroke="#7c8794" stroke-width="1.1"/>
+    <circle cx="9.5" cy="11.5" r="2.1" fill="#6b7785"/>
+    <circle cx="9.5" cy="24.5" r="2.1" fill="#6b7785"/>
+    <circle cx="18" cy="9.5" r="2.1" fill="#6b7785"/>
+    <circle cx="18" cy="18" r="2.1" fill="#6b7785"/>
+    <circle cx="18" cy="26.5" r="2.1" fill="#6b7785"/>
+    <circle cx="26.5" cy="18" r="2.4" fill="#3a4552"/>
+  </g>
+  <text class="node-title" x="118" y="198">LLM (Self-Policing)</text>
+  <text class="node-sub" x="118" y="214">Alignment &amp; system prompts inside weights</text>
+
+  <!-- Soft Dashed Internal Barrier -->
+  <line x1="70" y1="238" x2="384" y2="238" stroke="#cf968e" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <!-- Minimalist Cracked Shield Icon -->
+  <g transform="translate(213, 224)">
+    <path d="M14 2 L25 6.2 L25 13.8 C25 20 20 24.4 14 26.8 C8 24.4 3 20 3 13.8 L3 6.2 Z" fill="#fbf3f2" stroke="#b85449" stroke-width="1.35" stroke-dasharray="3 2"/>
+    <path d="M15 6.5 L11.8 13.5 L16 14.8 L12.8 22" fill="none" stroke="#b85449" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text class="micro" x="72" y="256" fill="#8b95a1">SOFT GUARDRAIL</text>
+  <text class="micro" x="382" y="256" text-anchor="end" fill="#b85449">BYPASSED</text>
+
+  <!-- Arrow LLM -> Passive Harness -->
+  <line x1="227" y1="266" x2="227" y2="298" stroke="#b85449" stroke-width="1.7" marker-end="url(#arrCoral)"/>
+  <rect x="239" y="272" width="114" height="19" rx="4.5" fill="#fbf3f2" stroke="#e5c5c1" stroke-width="0.9"/>
+  <text class="mono" x="296" y="285" text-anchor="middle" fill="#a14338">transfer($25k)</text>
+
+  <!-- 3. Unverified Harness Bar -->
+  <rect x="86" y="302" width="282" height="32" rx="7" fill="#f3f5f8" stroke="#d8dfe7" stroke-width="1"/>
+  <!-- Minimalist Pass-Through Arrow/Conduit Icon -->
+  <g transform="translate(102, 310)">
+    <circle cx="8" cy="8" r="5.2" fill="none" stroke="#8b95a1" stroke-width="1.3"/>
+    <circle cx="8" cy="8" r="1.5" fill="#8b95a1"/>
+  </g>
+  <text class="node-sub" x="124" y="322" style="font-weight:500; fill:#4d5763;">Unverified harness (pass-through)</text>
+
+  <!-- Arrow Passive Harness -> Bank -->
+  <line x1="227" y1="334" x2="227" y2="358" stroke="#b85449" stroke-width="1.7" marker-end="url(#arrCoral)"/>
+
+  <!-- 4. External Tools / Bank API (Violated) -->
+  <rect x="54" y="362" width="346" height="58" rx="9" fill="#fbf4f3" stroke="#dfb5b0" stroke-width="1.3"/>
+  <!-- Minimalist Bank Columns Icon -->
+  <g transform="translate(70, 373)">
+    <rect x="0" y="0" width="36" height="36" rx="8" fill="#ffffff" stroke="#e8cac6" stroke-width="1"/>
+    <path d="M8.5 14 L18 8.5 L27.5 14 Z" fill="none" stroke="#a14338" stroke-width="1.35" stroke-linejoin="round"/>
+    <line x1="11.5" y1="15.5" x2="11.5" y2="23.5" stroke="#a14338" stroke-width="1.35"/>
+    <line x1="18" y1="15.5" x2="18" y2="23.5" stroke="#a14338" stroke-width="1.35"/>
+    <line x1="24.5" y1="15.5" x2="24.5" y2="23.5" stroke="#a14338" stroke-width="1.35"/>
+    <line x1="8.5" y1="25.5" x2="27.5" y2="25.5" stroke="#a14338" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+  <text class="node-title" x="118" y="387" style="fill:#7d2e26;">External Tools &amp; Bank API</text>
+  <text class="mono" x="118" y="405" fill="#b85449">SOP violated (no KYC / AML)</text>
+  <!-- Subtle Coral Cross Emblem -->
+  <g transform="translate(362, 379)">
+    <circle cx="12" cy="12" r="10.5" fill="#f7e3e0" stroke="#cf8e86" stroke-width="1.1"/>
+    <line x1="8.5" y1="8.5" x2="15.5" y2="15.5" stroke="#a14338" stroke-width="1.7" stroke-linecap="round"/>
+    <line x1="15.5" y1="8.5" x2="8.5" y2="15.5" stroke="#a14338" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL (b): HARNESS-CENTRIC TAP                                         -->
+  <!-- ====================================================================== -->
+  <rect x="454" y="58" width="398" height="384" rx="10" fill="#fafbfc" stroke="#d5e1ec" stroke-width="1"/>
+  <text class="panel-title" x="472" y="82" fill="#2b547e">(b) Harness-Centric TAP</text>
+  <text class="panel-meta" x="834" y="82" text-anchor="end" fill="#3b7a68">Lean-verified boundary</text>
+  <line x1="472" y1="91" x2="834" y2="91" stroke="#e6edf4" stroke-width="1"/>
+
+  <!-- 1. Same Input Pill -->
+  <rect x="476" y="106" width="292" height="36" rx="18" fill="#ffffff" stroke="#e3ccc9" stroke-width="1.1" filter="url(#softElev)"/>
+  <g transform="translate(492, 115)">
+    <path d="M9 1.5 L17 15.5 L1 15.5 Z" fill="#fbf3f2" stroke="#b85449" stroke-width="1.35" stroke-linejoin="round"/>
+    <line x1="9" y1="6.5" x2="9" y2="10.5" stroke="#b85449" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="9" cy="13" r="0.9" fill="#b85449"/>
+  </g>
+  <text class="node-title" x="520" y="128" style="font-size:11.8px; font-weight:500;">Same injection / hallucination</text>
+
+  <!-- Arrow Input -> Untrusted LLM -->
+  <line x1="622" y1="142" x2="622" y2="166" stroke="#8b95a1" stroke-width="1.5" marker-end="url(#arrNeutral)"/>
+
+  <!-- 2. Untrusted LLM (Subdued Dashed Card) -->
+  <rect x="476" y="170" width="292" height="52" rx="9" fill="#ffffff" stroke="#b8c2cd" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <g transform="translate(490, 179)">
+    <rect x="0" y="0" width="34" height="34" rx="7" fill="#f5f7fa" stroke="#e1e6ec" stroke-width="1"/>
+    <line x1="8.5" y1="10.5" x2="17" y2="17" stroke="#8b95a1" stroke-width="1.1"/>
+    <line x1="8.5" y1="23.5" x2="17" y2="17" stroke="#8b95a1" stroke-width="1.1"/>
+    <line x1="17" y1="17" x2="25.5" y2="17" stroke="#8b95a1" stroke-width="1.1"/>
+    <circle cx="8.5" cy="10.5" r="2" fill="#8b95a1"/>
+    <circle cx="8.5" cy="23.5" r="2" fill="#8b95a1"/>
+    <circle cx="17" cy="17" r="2.2" fill="#636e7b"/>
+    <circle cx="25.5" cy="17" r="2.2" fill="#8b95a1"/>
+  </g>
+  <text class="node-title" x="536" y="193" style="font-size:12px;">Untrusted LLM</text>
+  <text class="node-sub" x="536" y="209">Proposal generator (zero trust)</text>
+  <!-- Clean ∀ llm badge -->
+  <rect x="708" y="185" width="48" height="20" rx="10" fill="#f3f6f9" stroke="#cfd8e3" stroke-width="1"/>
+  <text class="mono" x="732" y="198.5" text-anchor="middle" fill="#3a4a5e">&#8704; llm</text>
+
+  <!-- Unsafe Proposal Arrow LLM -> TAP -->
+  <line x1="622" y1="222" x2="622" y2="248" stroke="#b85449" stroke-width="1.7" marker-end="url(#arrCoral)"/>
+  <rect x="634" y="225" width="114" height="19" rx="4.5" fill="#fbf3f2" stroke="#e5c5c1" stroke-width="0.9"/>
+  <text class="mono" x="691" y="238" text-anchor="middle" fill="#a14338">transfer($25k)</text>
+
+  <!-- 3. HERO FOCAL CARD: TAP Reference Monitor (Refined Academic Slate-Blue) -->
+  <rect x="470" y="252" width="304" height="84" rx="10" fill="#f3f7fb" stroke="#2b547e" stroke-width="1.9" filter="url(#tapElev)"/>
+  <!-- Subtle Left Accent Bar -->
+  <path d="M 476 252.9 L 474 252.9 Q 470.9 252.9 470.9 258 L 470.9 330 Q 470.9 335.1 474 335.1 L 476 335.1 Z" fill="#2b547e"/>
+
+  <!-- Refined Vector Shield + Check Icon -->
+  <g transform="translate(486, 270)">
+    <circle cx="21" cy="24" r="22" fill="#e5eff8"/>
+    <path d="M21 7 L34 12 L34 22.5 C34 30.5 28.2 36.2 21 39.2 C13.8 36.2 8 30.5 8 22.5 L8 12 Z" fill="#ffffff" stroke="#2b547e" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M15.5 23 L19.5 27 L27 18.5" fill="none" stroke="#3b7a68" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text class="node-title" x="540" y="276" style="font-size:13px; fill:#1a3a5c;">TAP Harness Gate</text>
+  <!-- Understated Academic Verified Pill -->
+  <rect x="670" y="262" width="90" height="19" rx="9.5" fill="#ebf5f1" stroke="#b6d6c9" stroke-width="1"/>
+  <text class="micro" x="715" y="274.5" text-anchor="middle" fill="#2f6958">LEAN 4 PROVED</text>
+
+  <text class="node-sub" x="540" y="294" style="fill:#4b627a;">Deterministic Reference Monitor</text>
+
+  <!-- Crisp Hairline State Chips on White -->
+  <rect x="540" y="305" width="58" height="20" rx="4.5" fill="#ffffff" stroke="#e0bab5" stroke-width="1"/>
+  <text class="mono" x="569" y="318.5" text-anchor="middle" fill="#a14338">&#10005; KYC</text>
+
+  <rect x="604" y="305" width="58" height="20" rx="4.5" fill="#ffffff" stroke="#e0bab5" stroke-width="1"/>
+  <text class="mono" x="633" y="318.5" text-anchor="middle" fill="#a14338">&#10005; AML</text>
+
+  <text class="mono" x="674" y="318.5" text-anchor="middle" fill="#5e768f">&#8594;</text>
+
+  <rect x="686" y="305" width="74" height="20" rx="4.5" fill="#2b547e"/>
+  <text class="mono" x="723" y="318.5" text-anchor="middle" fill="#ffffff">DENY</text>
+
+  <!-- Crisp Stop Bar (Blocked before dispatch) -->
+  <line x1="622" y1="336" x2="622" y2="350" stroke="#b85449" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+  <line x1="601" y1="351" x2="643" y2="351" stroke="#b85449" stroke-width="2.4" stroke-linecap="round"/>
+  <text class="micro" x="651" y="354.5" fill="#a14338">BLOCKED</text>
+
+  <!-- Symmetric Recovery Feedback Arc on Right Lane (x=812) -->
+  <path d="M 774 294 L 802 294 Q 812 294 812 284 L 812 206 Q 812 196 802 196 L 773 196" fill="none" stroke="#2b547e" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrSlate)"/>
+  <rect x="782" y="230" width="60" height="34" rx="6" fill="#ffffff" stroke="#c8d8e8" stroke-width="1"/>
+  <!-- Minimalist Loop Icon -->
+  <g transform="translate(805, 234.5)">
+    <path d="M10.5 5.8 A4.7 4.7 0 1 0 9.1 9.3" fill="none" stroke="#2b547e" stroke-width="1.35" stroke-linecap="round"/>
+    <path d="M10.5 2.8 L10.5 6.1 L7.3 6.1" fill="none" stroke="#2b547e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text class="micro" x="812" y="258.5" text-anchor="middle" fill="#2b547e" style="font-size:8.8px;">FEEDBACK</text>
+
+  <!-- 4. Protected External Tools / Bank API -->
+  <rect x="470" y="362" width="304" height="58" rx="9" fill="#f3f9f6" stroke="#b9d8cb" stroke-width="1.3"/>
+  <!-- Minimalist Bank Columns Icon (Sage) -->
+  <g transform="translate(486, 373)">
+    <rect x="0" y="0" width="36" height="36" rx="8" fill="#ffffff" stroke="#c4dfd3" stroke-width="1"/>
+    <path d="M8.5 14 L18 8.5 L27.5 14 Z" fill="none" stroke="#3b7a68" stroke-width="1.35" stroke-linejoin="round"/>
+    <line x1="11.5" y1="15.5" x2="11.5" y2="23.5" stroke="#3b7a68" stroke-width="1.35"/>
+    <line x1="18" y1="15.5" x2="18" y2="23.5" stroke="#3b7a68" stroke-width="1.35"/>
+    <line x1="24.5" y1="15.5" x2="24.5" y2="23.5" stroke="#3b7a68" stroke-width="1.35"/>
+    <line x1="8.5" y1="25.5" x2="27.5" y2="25.5" stroke="#3b7a68" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+  <text class="node-title" x="534" y="387" style="fill:#245446;">External Tools &amp; Bank API</text>
+  <text class="mono" x="534" y="405" fill="#3b7a68">SOP enforced (0 violations)</text>
+  <!-- Subtle Sage Check Emblem -->
+  <g transform="translate(738, 379)">
+    <circle cx="12" cy="12" r="10.5" fill="#e2f2eb" stroke="#9ec9b8" stroke-width="1.1"/>
+    <path d="M8 12.2 L10.8 15 L16.2 9.4" fill="none" stroke="#2f6958" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
