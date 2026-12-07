@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mid-session tool replacement and contract drift</title>
+  <link rel="stylesheet" href="anim-kit.css">
+  <style>
+    /* ---------- Call path: model -> harness -> upstream tool ---------- */
+    .path { display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr); align-items: stretch; }
+    .card {
+      border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px 9px; background: #fff; min-width: 0;
+      opacity: 0; transform: translateY(6px); transition: opacity 0.35s ease, transform 0.45s ease;
+    }
+    .ge0 .card { opacity: 1; transform: none; }
+    .ge0 .c-up { transition-delay: 0.25s; }
+    .card-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; min-height: 20px; }
+    .badge {
+      font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--blue-strong); color: #fff; white-space: nowrap;
+    }
+    .ver {
+      display: grid; background: var(--gray-soft); color: #4b5563; border: 1px solid #d5dbe2;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+    .ver span { grid-area: 1 / 1; transition: opacity 0.3s ease, transform 0.4s ease; }
+    .ver .v2 { opacity: 0; transform: translateY(6px); }
+    .ge2 .ver { background: var(--warn-soft); color: #9a4a1f; border-color: #efc9ae; }
+    .ge2 .ver .v1 { opacity: 0; transform: translateY(-6px); }
+    .ge2 .ver .v2 { opacity: 1; transform: none; }
+
+    .fn { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 7px; }
+    .args { display: flex; flex-wrap: wrap; gap: 5px; min-height: 22px; }
+    .arg {
+      font-family: var(--mono); font-size: 10.5px; line-height: 1.5; padding: 1px 7px; border-radius: 5px;
+      background: var(--soft); border: 1px solid var(--line); color: var(--ink); white-space: nowrap;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+    .c-model .args { flex-direction: column; align-items: flex-start; }
+    .at3 #argKey { background: var(--err-soft); border-color: var(--err); color: var(--err); }
+    .at4 #argKey { background: var(--ok-soft); border-color: #b9dfcc; color: var(--ok); transition-delay: 0.9s; }
+    .ge5 #argKey { background: var(--warn-soft); border-color: #efc9ae; color: #9a4a1f; }
+
+    .p-old { transition: color 0.3s ease, opacity 0.3s ease; }
+    .ge2 .p-old { text-decoration: line-through; color: var(--faint); }
+    .p-new {
+      max-width: 0; padding-left: 0; padding-right: 0; border-width: 0; opacity: 0; overflow: hidden;
+      background: var(--warn-soft); border-color: #efc9ae; color: #9a4a1f;
+      transition: max-width 0.5s ease, padding 0.5s ease, opacity 0.4s ease 0.2s;
+    }
+    .ge2 .p-new { max-width: 120px; padding-left: 7px; padding-right: 7px; border-width: 1px; opacity: 1; }
+
+    .line2 {
+      display: flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 18px;
+      font-size: 11px; line-height: 1.3; color: var(--muted);
+    }
+    #resp { font-family: var(--mono); font-size: 10.5px; font-weight: 600; opacity: 0; transition: opacity 0.25s ease; }
+    #resp::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    #resp.ok { opacity: 1; color: var(--ok); }
+    #resp.err { opacity: 1; color: var(--err); }
+    #src.err { color: var(--err); font-weight: 600; }
+
+    .gate { position: relative; display: grid; place-items: center; opacity: 0; transition: opacity 0.4s ease 0.2s; }
+    .ge0 .gate { opacity: 1; }
+    .gate::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid #c3cbd5; }
+    .gate::after { content: ""; position: absolute; left: 50%; top: 20px; bottom: 4px; border-left: 1.5px dashed #c3cbd5; }
+    .gate-lab { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); }
+    .gate-state { position: relative; z-index: 1; display: grid; place-items: center; }
+    .gate-state > span {
+      grid-area: 1 / 1; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600; white-space: nowrap;
+      transition: opacity 0.3s ease, transform 0.4s cubic-bezier(.3,1.5,.5,1);
+    }
+    .g-pass { background: #fff; border: 1px solid var(--line); color: var(--muted); }
+    .g-shim { background: var(--blue-strong); border: 1px solid var(--blue-strong); color: #fff; opacity: 0; transform: scale(0.8); }
+    .g-shim code { font-size: 10px; }
+    .ge5 .g-pass { opacity: 0; }
+    .ge5 .g-shim { opacity: 1; transform: none; transition-delay: 0.95s; }
+
+    /* ---------- The prompt strip ---------- */
+    .prow { display: grid; grid-template-columns: var(--label) 1fr; align-items: end; }
+    .prow .lab { padding-bottom: 3px; }
+    .strip { display: grid; grid-template-columns: 26% minmax(0, 1fr) 20%; column-gap: 6px; row-gap: 4px; }
+    .strip .eyebrow { font-size: 9.5px; white-space: nowrap; overflow: hidden; }
+    .decl {
+      height: 26px; border-radius: 5px; display: grid; place-items: center;
+      background: var(--blue-soft); border: 1px solid #cfe1ee; color: var(--blue-strong);
+      font-family: var(--mono); font-size: 10.5px; font-weight: 600; white-space: nowrap;
+      opacity: 0; transition: opacity 0.3s ease 0.3s, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+    .ge0 .decl { opacity: 1; }
+    .decl > span { grid-area: 1 / 1; transition: opacity 0.3s ease; }
+    .d-new { opacity: 0; }
+    .at4 .decl { background: var(--warn-soft); border-color: var(--warn); color: #9a4a1f; animation: bump 0.5s ease 0.1s; }
+    .at4 .d-old { opacity: 0; }
+    .at4 .d-new { opacity: 1; }
+    @keyframes bump { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.07); } }
+
+    .ticks { display: flex; gap: 2px; height: 26px; }
+    .tk {
+      flex: 1; border-radius: 2px; background: #dfe5ec; opacity: 0; transform: scaleY(0.3);
+      transition: opacity 0.25s ease, transform 0.3s ease, background-color 0.3s ease;
+    }
+    .tk.call { background: var(--blue-mid); }
+    .ge0 .tk.early { opacity: 1; transform: none; transition-delay: calc(0.5s + var(--j) * 0.12s); }
+    .ge1 .tk { opacity: 1; transform: none; transition-delay: calc(var(--i) * 85ms); }
+    .at4 .tk { background: #f6cfcb; transition-delay: calc(0.35s + var(--j) * 40ms); }
+    .at4 .tk.call { background: var(--err); }
+    .ge5 .tk { transition-delay: calc(var(--j) * 20ms); }
+
+    .tail { display: flex; gap: 4px; min-width: 0; }
+    .t24 {
+      flex: 1; min-width: 0; height: 26px; border-radius: 5px; display: grid; place-items: center;
+      font-family: var(--mono); font-size: 10px; font-weight: 600; white-space: nowrap;
+      background: var(--blue-soft); border: 1.5px solid #cfe1ee; color: var(--blue-strong);
+      opacity: 0; transform: scale(0.8);
+      transition: opacity 0.3s ease, transform 0.4s cubic-bezier(.3,1.5,.5,1), background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+    .ge3 .t24 { opacity: 1; transform: none; }
+    .at3 .t24 { background: var(--err-soft); border-color: var(--err); color: var(--err); transition-delay: 0.3s, 0.3s, 1.4s, 1.4s, 1.4s; }
+    .at4 .t24 { background: var(--ok-soft); border-color: #b9dfcc; color: var(--ok); transition-delay: 2.2s; }
+    .ge5 .t24 { background: var(--ok-soft); border-color: #b9dfcc; color: var(--ok); transition-delay: 2.1s; }
+    .evt {
+      flex: none; width: 24px; height: 26px; border-radius: 5px; border: 1.5px dashed var(--ink);
+      display: grid; place-items: center; font-weight: 700; font-size: 12px;
+      opacity: 0; transform: scale(0.6); transition: opacity 0.3s ease, transform 0.4s cubic-bezier(.3,1.5,.5,1);
+    }
+    .ge5 .evt { opacity: 1; transform: none; transition-delay: 3s; }
+
+    .crow { display: grid; grid-template-columns: var(--label) 1fr; align-items: center; height: 32px; }
+    .ctrk { position: relative; height: 100%; }
+    .cbar {
+      position: absolute; left: 0; top: 50%; height: 8px; margin-top: -4px; width: 0;
+      border-radius: 4px; background: var(--ok); overflow: hidden;
+      transition: width 0.4s ease, background-color 0.3s ease;
+    }
+    .cbar::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -30px; right: -30px; opacity: 0;
+      background: repeating-linear-gradient(135deg, rgba(255,255,255,0.45) 0 5px, transparent 5px 10px);
+    }
+    .ge0 .cbar { width: calc(33% + 4px); transition: width 0.6s ease 0.7s, background-color 0.3s ease; }
+    .ge1 .cbar { width: calc(80% - 6px); transition: width 1.9s linear, background-color 0.3s ease; }
+    .at4 .cbar { background: var(--err); transition: background-color 0.3s ease 0.35s; }
+    .at4 .cbar::after { opacity: 1; transition: opacity 0.3s ease 0.35s; }
+    .clab { left: calc(40% - 3px); display: grid; opacity: 0; transition: opacity 0.4s ease, border-color 0.3s ease; }
+    .clab > span { grid-area: 1 / 1; justify-self: center; transition: opacity 0.3s ease; }
+    .c-ok { color: var(--ok); }
+    .c-bad { color: var(--err); opacity: 0; }
+    .ge1 .clab { opacity: 1; border-color: #b9dfcc; transition-delay: 1.9s; }
+    .at4 .clab { border-color: #f3c0bb; transition-delay: 0.35s; }
+    .at4 .c-ok { opacity: 0; transition-delay: 0.35s; }
+    .at4 .c-bad { opacity: 1; transition-delay: 0.35s; }
+
+    .foot2 { display: grid; align-items: center; min-height: 34px; margin-top: 6px; padding-left: var(--label); }
+    .foot2 > * { grid-area: 1 / 1; }
+    .last { padding-left: var(--label); min-height: 18px; margin-top: 8px; }
+    .at0 .v-a { opacity: 1; transition-delay: 0.8s; }
+    .at1 .v-b, .at2 .v-b { opacity: 1; }
+    .at3 .v-e1 { opacity: 1; transition-delay: 1.4s; }
+    .at4 .v-e2 { opacity: 1; transition-delay: 0.6s; }
+    .ge5 .note { opacity: 1; transform: none; transition-delay: 3s; }
+    .ge5 .v-ok { opacity: 1; transition-delay: 3.5s; }
+
+    @media (max-width: 560px) {
+      .path { grid-template-columns: 1fr; }
+      .gate { min-height: 44px; }
+      .gate::before { left: 50%; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 1.5px solid #c3cbd5; }
+      .gate::after { display: none; }
+      .gate-lab { left: auto; right: 0; top: 50%; transform: translateY(-50%); }
+      .strip { grid-template-columns: 22% minmax(0, 1fr) 22%; column-gap: 4px; }
+      .decl, .t24 { font-size: 9.5px; }
+      .evt { width: 18px; }
+      .ge0 .cbar { width: calc(29% + 3px); }
+      .ge1 .cbar { width: calc(78% - 4px); }
+      .foot2 { padding-left: 0; min-height: 52px; }
+      .last { padding-left: 0; min-height: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="w" id="w">
+
+    <!-- Narration -->
+    <div class="hd">
+      <div class="hd-num"><span id="num">01</span><small>/ 06</small></div>
+      <div class="hd-stack" id="heads">
+        <div class="hd-item">
+          <h3>A call under schema v1</h3>
+          <p>At turn 3 the model calls <code>query_incidents</code> with <code>limit</code>. The service accepts it.</p>
+        </div>
+        <div class="hd-item">
+          <h3>Twenty turns of habit</h3>
+          <p>The session runs on. Every past call stays in the prompt, where the model rereads it on each turn.</p>
+        </div>
+        <div class="hd-item">
+          <h3>The contract changes upstream</h3>
+          <p>An hour in, the service renames <code>limit</code> to <code>max_results</code>. This happens between turns, outside the model.</p>
+        </div>
+        <div class="hd-item">
+          <h3>The model follows its history</h3>
+          <p>At turn 24 it emits <code>limit</code> again, copying its own earlier calls. The service rejects the request.</p>
+        </div>
+        <div class="hd-item">
+          <h3>The obvious fix breaks the cache</h3>
+          <p>Rewrite the tool declaration at the top of the prompt and the model picks up the new name. Every cached token after it is thrown away.</p>
+        </div>
+        <div class="hd-item">
+          <h3>Mediate at the boundary</h3>
+          <p>The harness translates the call in flight and appends a change notice at the tail. The prefix stays cached.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Call path -->
+    <div class="path" aria-hidden="true">
+      <div class="card c-model">
+        <div class="card-hd"><span class="eyebrow">Model emits</span><span class="badge" id="turn">turn 3</span></div>
+        <code class="fn">query_incidents</code>
+        <div class="args">
+          <span class="arg">service: "payments"</span>
+          <span class="arg" id="argKey">limit: 5</span>
+        </div>
+        <div class="line2"><span id="src"></span></div>
+      </div>
+
+      <div class="gate" id="gate">
+        <span class="gate-lab eyebrow">Harness</span>
+        <span class="gate-state">
+          <span class="g-pass">passes through</span>
+          <span class="g-shim"><code>limit</code> → <code>max_results</code></span>
+        </span>
+      </div>
+
+      <div class="card c-up" id="up">
+        <div class="card-hd">
+          <span class="eyebrow">Upstream tool</span>
+          <span class="badge ver"><span class="v1">schema v1</span><span class="v2">schema v2</span></span>
+        </div>
+        <code class="fn">query_incidents</code>
+        <div class="args">
+          <span class="arg">service</span>
+          <span class="arg p-old">limit</span>
+          <span class="arg p-new">max_results</span>
+        </div>
+        <div class="line2"><span id="resp" class="line2" style="margin:0"></span></div>
+      </div>
+    </div>
+
+    <!-- The prompt -->
+    <div class="tx" aria-hidden="true">
+      <div class="tx-hd">
+        <span class="eyebrow"><span class="lg">The prompt the model reads on every turn</span><span class="sm">The prompt</span></span>
+        <span class="pill ok" id="pill">prefix cached</span>
+      </div>
+
+      <div class="prow">
+        <div class="lab"><b>prompt</b><i>oldest first</i></div>
+        <div class="strip">
+          <span class="eyebrow"><span class="lg">tool declaration</span><span class="sm">tools</span></span>
+          <span class="eyebrow"><span class="lg">history · turns 1–23</span><span class="sm">history</span></span>
+          <span class="eyebrow">now</span>
+          <div class="decl" id="decl">
+            <span class="d-old"><span class="lg">v1 · limit</span><span class="sm">v1</span></span>
+            <span class="d-new"><span class="lg">v2 · max_results</span><span class="sm">v2</span></span>
+          </div>
+          <div class="ticks" id="ticks"></div>
+          <div class="tail">
+            <div class="t24" id="t24"><span class="lg">turn 24</span><span class="sm">24</span></div>
+            <div class="evt" id="evt">+</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="crow">
+        <div class="lab"><b>cache</b><i>reused prefix</i></div>
+        <div class="ctrk">
+          <div class="cbar"></div>
+          <div class="over clab">
+            <span class="c-ok"><span class="lg">cached, reused every turn</span><span class="sm">cached</span></span>
+            <span class="c-bad">thrown away</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot2">
+        <div class="v v-a">Tool declarations sit at the top of the prompt. Every turn is appended after them.</div>
+        <div class="v v-b">Each dark mark is a past call that used <code>limit</code>: nine examples the model rereads on every turn.</div>
+        <div class="v v-err v-e1"><b>400 from the service.</b> The model copied the argument name from its own history.</div>
+        <div class="v v-err v-e2"><b>Cache miss.</b> The prefix changed at the top, so the whole prompt is recomputed.</div>
+        <div class="note" id="note"><b>+ runtime event</b><span><code>query_incidents</code>: <code>limit</code> is now <code>max_results</code></span></div>
+      </div>
+      <div class="v v-ok last"><b>Call accepted, prefix cached.</b> Nothing above the tail was rewritten.</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="ctl">
+      <button class="play" id="play" type="button" aria-label="Pause animation">
+        <svg class="i-play" viewBox="0 0 12 12"><path d="M2.5 1.2v9.6L10.5 6z"/></svg>
+        <svg class="i-pause" viewBox="0 0 12 12"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z"/></svg>
+      </button>
+      <button id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 12 12"><path d="M8 1.5 3.5 6 8 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="next" type="button" aria-label="Next step"><svg viewBox="0 0 12 12"><path d="M4 1.5 8.5 6 4 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ol class="segs" id="segs"></ol>
+      <span class="count" id="count">1 / 6</span>
+    </div>
+  </div>
+
+  <script src="anim-kit.js"></script>
+  <script>
+    (function () {
+      // 23 past turns; the dark ones called the tool with `limit`.
+      var CALLS = { 3: 1, 6: 1, 8: 1, 11: 1, 13: 1, 16: 1, 18: 1, 21: 1, 23: 1 };
+      var ticks = document.getElementById('ticks');
+      for (var t = 1; t <= 23; t++) {
+        var el = document.createElement('i');
+        el.className = 'tk' + (CALLS[t] ? ' call' : '') + (t <= 3 ? ' early' : '');
+        el.style.setProperty('--j', t - 1);
+        el.style.setProperty('--i', Math.max(0, t - 3));
+        ticks.appendChild(el);
+      }
+
+      var TURN = ['turn 3', 'turn 23', 'turn 23', 'turn 24', 'turn 24', 'turn 24'];
+      var ARG = ['limit: 5', 'limit: 5', 'limit: 5', 'limit: 5', 'max_results: 5', 'limit: 5'];
+      var SRC = [['read from the tool declaration', ''], ['reinforced by nine past calls', ''],
+                 ['reinforced by nine past calls', ''], ['copied from its own history', 'err'],
+                 ['read from the rewritten declaration', ''], ['still copied from its own history', '']];
+      var RESP = [['200 OK', 'ok'], ['200 OK', 'ok'], ['', ''], ['400 · unknown argument limit', 'err'],
+                  ['200 OK', 'ok'], ['200 OK', 'ok']];
+      var BLUE = '#4f90bc', OK = '#1f7a55', ERR = '#b42318', WARN = '#c86d3b', INK = '#1b1f24';
+
+      function resp(a, r) { var e = a.$('resp'); e.textContent = r[0]; e.className = 'line2' + (r[1] ? ' ' + r[1] : ''); }
+      function src(a, s) { var e = a.$('src'); e.textContent = s[0]; e.className = s[1]; }
+
+      StepAnim({
+        durations: [3600, 4600, 3800, 4600, 5200, 7600],
+        titles: ['A call under schema v1', 'Twenty turns of habit', 'The contract changes upstream',
+                 'The model follows its history', 'The obvious fix breaks the cache', 'Mediate at the boundary'],
+        pill: [['prefix cached', 'ok'], ['prefix cached', 'ok'], ['prefix cached', 'ok'], ['prefix cached', 'ok'],
+               ['cache miss', 'err'], ['prefix cached', 'ok']],
+        apply: function (n, a) {
+          a.$('turn').textContent = TURN[n];
+          a.$('argKey').textContent = ARG[n];
+          src(a, SRC[n]);
+          resp(a, RESP[n]);
+        },
+        choreograph: function (n, a) {
+          var call = function (color) { a.fly(a.$('argKey'), a.$('up'), color, 'center'); };
+          if (n === 0) {
+            resp(a, ['', '']);
+            a.later(function () { call(BLUE); }, 900);
+            a.later(function () { resp(a, RESP[0]); }, 1650);
+          } else if (n === 1) {
+            a.$('turn').textContent = 'turn 3'; src(a, SRC[0]);
+            a.later(function () { a.$('turn').textContent = 'turn 8'; call(BLUE); }, 400);
+            a.later(function () { a.$('turn').textContent = 'turn 16'; call(BLUE); src(a, SRC[1]); }, 1300);
+            a.later(function () { a.$('turn').textContent = 'turn 23'; call(BLUE); }, 2200);
+          } else if (n === 3) {
+            resp(a, ['', '']);
+            a.later(function () { call(ERR); }, 700);
+            a.later(function () { resp(a, RESP[3]); }, 1450);
+          } else if (n === 4) {
+            resp(a, ['', '']); a.setPill('prefix cached', 'ok');
+            a.$('argKey').textContent = 'limit: 5'; src(a, SRC[3]);
+            a.later(function () { a.setPill('cache miss', 'err'); }, 450);
+            a.later(function () { a.$('argKey').textContent = ARG[4]; src(a, SRC[4]); }, 900);
+            a.later(function () { call(OK); }, 1500);
+            a.later(function () { resp(a, RESP[4]); }, 2250);
+          } else if (n === 5) {
+            resp(a, ['', '']);
+            a.later(function () { a.fly(a.$('argKey'), a.$('gate'), WARN, 'center'); }, 300);
+            a.later(function () { a.fly(a.$('gate'), a.$('up'), OK, 'center'); }, 1350);
+            a.later(function () { resp(a, RESP[5]); }, 2100);
+            a.later(function () { a.fly(a.$('gate'), a.$('evt'), INK, 'center'); }, 2350);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

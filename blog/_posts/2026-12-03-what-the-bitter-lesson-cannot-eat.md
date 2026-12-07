@@ -110,7 +110,7 @@ Inference APIs, however, require every assistant `tool_use` block to be paired w
 A production harness therefore has to act as a **state-machine reconciler**: keep the completed `read_file` output verbatim, write a truthful interruption record for `bash_build` (partial `stdout`, exit signal, dirty-state metadata), write a deterministic cancellation record for `http_fetch`, leave the transcript prefix intact for cache reuse, and append any human file edits made during the pause as a runtime observation. The animation below walks through the turn and ends by contrasting a naive resume with a reconciled one.
 
 <div class="l-body-outset">
-  <iframe src="{{ 'assets/html/2026-12-03-what-the-bitter-lesson-cannot-eat/pause-resume-sim.html' | relative_url }}" title="Animation: pause, resume, and tool-call reconciliation" frameborder="0" scrolling="no" height="560px" width="100%" style="border: 1px solid #e7e9ee; border-radius: 10px; background: #ffffff;"></iframe>
+  <iframe src="{{ 'assets/html/2026-12-03-what-the-bitter-lesson-cannot-eat/pause-resume-sim.html' | relative_url }}" title="Animation: pause, resume, and tool-call reconciliation" frameborder="0" scrolling="no" height="616px" width="100%" style="border: 1px solid #e7e9ee; border-radius: 10px; background: #ffffff;"></iframe>
   <div class="caption">Animation: one assistant turn with three parallel tool calls, interrupted by a user pause. The top half is what happens in the runtime; the bottom half is what the next request to the model must contain. It plays on its own, and the controls step through it.</div>
 </div>
 
@@ -131,6 +131,11 @@ An hour later, the upstream service upgrades to `v2` and renames `limit` to `max
 
 The way out is a classic compatibility mechanism, analogous to ABI versioning and API gateways: pin or translate schemas per session (`v1 → v2`) where that is lossless, and otherwise append a capability-change event at the tail of `messages[]`, which keeps the cache prefix intact. Contract evolution happens externally, between turns, so only the runtime that owns the tool registry can detect and mediate it.
 
+<div class="l-body-outset">
+  <iframe src="{{ 'assets/html/2026-12-03-what-the-bitter-lesson-cannot-eat/contract-drift.html' | relative_url }}" title="Animation: mid-session tool contract drift" frameborder="0" scrolling="no" height="530px" width="100%" style="border: 1px solid #e7e9ee; border-radius: 10px; background: #ffffff;"></iframe>
+  <div class="caption">Animation: an argument is renamed upstream in the middle of a session. The top half follows one call from the model to the service; the bottom half shows the prompt and its cached prefix.</div>
+</div>
+
 ### 3.3 Surviving a Rolling Server Deployment
 
 The third comes from the serving infrastructure itself. Web backends assume short, stateless requests: during a rolling release, Kubernetes sends `SIGTERM` to retiring pods, waits a ~30-second grace window for requests to drain, and terminates the old workers. Agent sessions violate that assumption. At deploy time, hundreds of them may be streaming tokens, awaiting shell commands, or parked on human approval gates, and an in-memory loop loses all of it:
@@ -149,6 +154,11 @@ async def run_agent_request(session_id, user_msg):
 ```
 
 Surviving a deploy means turning the harness into a **durable execution runtime**, the architecture that `pi-durable` and `deepseek-harness`'s versioned session plane implement. Every state transition is persisted to an append-only store before it is acknowledged. On `SIGTERM`, a retiring worker checkpoints in-flight work and releases its session lease. The incoming server version replays the log through format migrations and resumes without discarding completed tool work. Client streams are decoupled from worker processes by event cursors, so they reconnect across pod hand-offs.
+
+<div class="l-body-outset">
+  <iframe src="{{ 'assets/html/2026-12-03-what-the-bitter-lesson-cannot-eat/rolling-deploy.html' | relative_url }}" title="Animation: surviving a rolling server deployment" frameborder="0" scrolling="no" height="610px" width="100%" style="border: 1px solid #e7e9ee; border-radius: 10px; background: #ffffff;"></iframe>
+  <div class="caption">Animation: a rolling deploy reaches a pod in the middle of an agent turn. Step 4 shows the outcome with an in-memory loop; steps 5 and 6 replay the same deploy with a durable runtime.</div>
+</div>
 
 Even an arbitrarily capable model running inside an in-memory worker loop remains vulnerable to `SIGTERM`.
 

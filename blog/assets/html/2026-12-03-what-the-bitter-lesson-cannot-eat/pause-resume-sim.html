@@ -4,89 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pause, resume, and tool-call reconciliation</title>
+  <link rel="stylesheet" href="anim-kit.css">
   <style>
-    :root {
-      --ink: #1b1f24;
-      --muted: #5f6975;
-      --faint: #9aa3af;
-      --line: #e7e9ee;
-      --soft: #f6f8fb;
-      --blue: #2f6f9f;
-      --blue-strong: #174e73;
-      --blue-mid: #4f90bc;
-      --blue-soft: #eaf2f8;
-      --ok: #1f7a55;
-      --ok-soft: #e5f3ec;
-      --warn: #c86d3b;
-      --warn-soft: #fbeee4;
-      --gray: #7c8694;
-      --gray-soft: #eef1f4;
-      --err: #b42318;
-      --err-soft: #fdeceb;
-      --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", Arial, sans-serif;
-
-      /* timeline geometry: x0 = tools start, xp = pause, xr = resume */
-      --label: 124px;
-      --x0: 12%;
-      --xp: 50%;
-      --xr: 74%;
-      --row: 38px;
-      --top: 30px;
-    }
-    * { box-sizing: border-box; }
-    html { overflow: hidden; }
-    html, body { margin: 0; padding: 0; background: #fff; }
-    body {
-      color: var(--ink); font-family: var(--sans); font-size: 13px; line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-    }
-    code { font-family: var(--mono); font-size: 0.92em; }
-    .lg { display: inline; }
-    .sm { display: none; }
-
-    .w { position: relative; padding: 22px 24px 16px; overflow: hidden; }
-
-    /* ---------- Headline (narration) ---------- */
-    .hd { display: grid; grid-template-columns: var(--label) 1fr; align-items: start; margin-bottom: 18px; }
-    .hd-num {
-      font-family: var(--mono); font-size: 34px; line-height: 1; font-weight: 600;
-      color: var(--blue-strong); letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
-    }
-    .hd-num small { font-size: 12px; font-weight: 500; color: var(--faint); letter-spacing: 0; margin-left: 3px; }
-    .hd-stack { display: grid; }
-    .hd-item {
-      grid-area: 1 / 1; opacity: 0; transform: translateY(6px);
-      transition: opacity 0.18s ease, transform 0.18s ease; pointer-events: none;
-    }
-    .hd-item.on {
-      opacity: 1; transform: none; pointer-events: auto;
-      transition: opacity 0.35s ease 0.16s, transform 0.35s ease 0.16s;
-    }
-    .hd-item h3 { margin: 0 0 3px; font-size: 17px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
-    .hd-item p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 52ch; }
-    .hd-item code { color: var(--ink); background: var(--soft); padding: 1px 5px; border-radius: 4px; }
-
-    .eyebrow {
-      font-size: 10px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint);
-    }
-
-    /* ---------- Timeline ---------- */
-    .tl { position: relative; padding-top: var(--top); }
-    .row {
-      position: relative; z-index: 1; display: grid; grid-template-columns: var(--label) 1fr;
-      height: var(--row); align-items: center;
-    }
-    .lab b { display: block; font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1.2; }
-    .lab i { display: block; font-style: normal; font-size: 10.5px; color: var(--faint); line-height: 1.3; }
-    .trk { position: relative; height: 100%; }
-    .trk::before {
-      content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line);
-    }
-
-    /* overlays share the track's horizontal extent */
-    .ov { position: absolute; left: var(--label); right: 0; top: 0; bottom: 0; pointer-events: none; }
-    .ov-front { z-index: 2; }
+    /* timeline geometry: x0 = tools start, xp = pause, xr = resume */
+    :root { --x0: 12%; --xp: 50%; --xr: 74%; }
 
     /* model lane */
     .blk {
@@ -139,19 +60,9 @@
     .ge0 .r-build .dot { transition-delay: 0.95s; }
     .ge0 .r-fetch .dot { transition-delay: 1.15s; }
 
-    .bar {
-      position: absolute; left: var(--x0); top: 50%; height: 14px; margin-top: -7px; width: 0;
-      border-radius: 3px; background: var(--blue-mid); overflow: hidden;
-      clip-path: polygon(0 0, 100% 0, 100% 25%, 100% 50%, 100% 75%, 100% 100%, 0 100%);
-      transition: width 0.3s ease, background-color 0.3s ease, clip-path 0.3s ease;
-    }
-    .bar::after {
-      content: ""; position: absolute; top: 0; bottom: 0; left: -30px; right: -30px; opacity: 0;
-      background: repeating-linear-gradient(135deg, rgba(255,255,255,0.32) 0 5px, transparent 5px 10px);
-    }
+    .bar { left: var(--x0); }
     .at1 .bar::after { opacity: 1; animation: slide 0.5s linear infinite; }
     .at1 .r-read .bar::after { animation: slide 0.5s linear infinite, stripes-off 1.5s linear forwards; }
-    @keyframes slide { to { transform: translateX(14.142px); } }
     @keyframes stripes-off { 0%, 94% { opacity: 1; } 100% { opacity: 0; } }
 
     .ge1 .r-read .bar {
@@ -179,11 +90,7 @@
     .cap svg { width: 9px; height: 9px; }
     .ge1 .cap { opacity: 1; transform: none; transition-delay: 1.44s; }
 
-    .tag {
-      position: absolute; left: calc(var(--xp) + 9px); top: 50%; transform: translate(-6px, -50%);
-      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; white-space: nowrap;
-      opacity: 0; transition: opacity 0.3s ease, transform 0.4s ease;
-    }
+    .tag { left: calc(var(--xp) + 9px); }
     .r-build .tag { background: var(--warn-soft); color: #9a4a1f; border: 1px solid #efc9ae; }
     .r-fetch .tag { background: var(--gray-soft); color: #4b5563; border: 1px solid #d5dbe2; }
     .r-read .tag { background: #fff; color: var(--ink); border: 1px dashed var(--ink); }
@@ -192,16 +99,9 @@
     .ge3 .r-read .tag { opacity: 1; transform: translate(0, -50%); transition-delay: 0.9s; }
 
     /* overlay furniture */
-    .band {
-      position: absolute; left: var(--xp); width: calc(var(--xr) - var(--xp)); top: 20px; bottom: 0;
-      background: repeating-linear-gradient(135deg, #f2f5f9 0 6px, #f8fafc 6px 12px);
-      transform-origin: left; transform: scaleX(0); opacity: 0; transition: transform 0.6s ease, opacity 0.3s ease;
-    }
+    .band { left: var(--xp); width: calc(var(--xr) - var(--xp)); }
     .ge3 .band { transform: none; opacity: 1; }
-    .band-lab {
-      position: absolute; left: calc((var(--xp) + var(--xr)) / 2); top: 3px; transform: translateX(-50%);
-      white-space: nowrap; opacity: 0; transition: opacity 0.4s ease 0.4s;
-    }
+    .band-lab { left: calc((var(--xp) + var(--xr)) / 2); }
     .ge3 .band-lab { opacity: 1; }
 
     .spine {
@@ -212,11 +112,6 @@
     }
     .ge0 .spine { transform: none; }
 
-    .vline { position: absolute; top: 20px; bottom: 0; width: 0; border-left: 1.5px solid var(--ink); opacity: 0; }
-    .vline .flag {
-      position: absolute; top: -17px; white-space: nowrap; color: var(--ink);
-      opacity: 0; transition: opacity 0.3s ease 0.15s;
-    }
     .now { left: var(--x0); border-left-color: var(--blue-mid); transition: opacity 0.2s ease, left 0.3s ease, border-color 0.2s ease; }
     .now .flag { right: 7px; }
     .ge1 .now { left: var(--xp); opacity: 1; transition: opacity 0.2s ease, left 3.2s linear; }
@@ -227,65 +122,9 @@
     .ge4 .res { opacity: 1; }
     .ge4 .res .flag { opacity: 1; }
 
-    /* ---------- Transcript ---------- */
-    .tx { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-    .tx-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; min-height: 22px; }
-    .pill {
-      font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
-      background: var(--soft); color: var(--muted); border: 1px solid var(--line); white-space: nowrap;
-      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-    }
-    .pill.err { background: var(--err-soft); color: var(--err); border-color: #f3c0bb; }
-    .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: #b9dfcc; }
-
-    .tx-grid {
-      display: grid; grid-template-columns: calc(var(--label) - 10px) repeat(3, minmax(0, 1fr));
-      column-gap: 10px; row-gap: 10px;
-    }
-    .gl b { display: block; font-family: var(--mono); font-size: 11.5px; font-weight: 600; line-height: 1.3; }
-    .gl i { display: block; font-style: normal; font-size: 10.5px; color: var(--faint); line-height: 1.3; }
-    .gl-a { grid-area: 1 / 1; align-self: center; }
-    .gl-b { grid-area: 2 / 1; padding-top: 9px; }
-    .u1 { grid-area: 1 / 2; } .u2 { grid-area: 1 / 3; } .u3 { grid-area: 1 / 4; }
-    .s1 { grid-area: 2 / 2; } .s2 { grid-area: 2 / 3; } .s3 { grid-area: 2 / 4; }
-    .foot { grid-area: 3 / 2 / 4 / 5; display: grid; align-items: center; min-height: 32px; }
-    .foot > * { grid-area: 1 / 1; }
-    .v-ok { grid-area: 4 / 2 / 5 / 5; min-height: 18px; }
-
-    .use {
-      display: flex; align-items: center; gap: 7px; padding: 6px 9px; border-radius: 7px; min-width: 0;
-      background: var(--blue-soft); border: 1px solid #cfe1ee; color: var(--blue-strong);
-      opacity: 0; transform: translateY(-6px); transition: opacity 0.3s ease, transform 0.4s cubic-bezier(.3,1.4,.5,1);
-    }
-    .use .n {
-      flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--blue-strong); color: #fff;
-      font-family: var(--mono); font-size: 10px; font-weight: 700; display: grid; place-items: center;
-    }
-    .use code { font-size: 11.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ge0 .use { opacity: 1; transform: none; }
-    .ge0 .u1 { transition-delay: 0.75s; } .ge0 .u2 { transition-delay: 0.95s; } .ge0 .u3 { transition-delay: 1.15s; }
-
-    .slot {
-      position: relative; display: grid; min-height: 76px; padding: 8px 10px; border-radius: 7px;
-      border: 1.5px dashed #cdd4dd; background: #fff; color: #cdd4dd;
-      transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
-    }
-    .slot::before {
-      content: ""; position: absolute; left: 16px; top: -12px; width: 1.5px; height: 11px; background: currentColor;
-    }
-    .st { grid-area: 1 / 1; opacity: 0; transition: opacity 0.3s ease; }
-    .st b { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
-    .st b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
-    .st span { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
-    .st-empty { color: var(--faint); }
-    .st-empty b { font-weight: 600; }
-    .st-empty b::before { background: none; border: 1.5px solid currentColor; }
-    .st-ok b { color: var(--ok); }
-    .st-miss b { color: var(--err); }
-    .st-miss span { color: #8f2a22; }
+    /* result slots */
     .s2 .st-rec b { color: #9a4a1f; }
     .s3 .st-rec b { color: #4b5563; }
-
     .slot .st-empty { opacity: 1; }
     .ge1 .s1 { border: 1.5px solid #b9dfcc; background: var(--ok-soft); color: #9fd0b8; transition-delay: 2.1s; }
     .ge1 .s1 .st-empty { opacity: 0; transition-delay: 2.1s; }
@@ -297,10 +136,6 @@
     }
     .at4 .s2 .st-empty, .at4 .s3 .st-empty { opacity: 0; }
     .at4 .s2 .st-miss, .at4 .s3 .st-miss { opacity: 1; }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); }
-      60% { transform: translateX(-2px); } 80% { transform: translateX(2px); }
-    }
 
     .ge5 .s2 { border: 1.5px solid #efc9ae; background: var(--warn-soft); color: #e3b594; transition-delay: 0.95s; }
     .ge5 .s3 { border: 1.5px solid #d5dbe2; background: var(--gray-soft); color: #c3cbd5; transition-delay: 1.55s; }
@@ -309,96 +144,15 @@
     .ge5 .s2 .st-empty, .ge5 .s3 .st-empty { opacity: 0; }
     .ge5 .s2 .st-rec, .ge5 .s3 .st-rec { opacity: 1; }
 
-    .note {
-      display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; border-radius: 7px;
-      border: 1px dashed var(--ink); background: #fff; font-size: 11.5px; color: var(--muted);
-      opacity: 0; transform: translateY(-4px); transition: opacity 0.3s ease, transform 0.3s ease;
-    }
-    .note b { color: var(--ink); font-weight: 700; white-space: nowrap; }
-    .note code { color: var(--ink); }
     .ge5 .note { opacity: 1; transform: none; transition-delay: 2.15s; }
-
-    .v { font-size: 12px; line-height: 1.5; color: var(--muted); opacity: 0; transition: opacity 0.3s ease; }
-    .v b { font-weight: 700; }
     .v-rule { opacity: 1; }
     .at4 .v-rule, .ge5 .v-rule { opacity: 0; }
-    .v-err b { color: var(--err); }
     .at4 .v-err { opacity: 1; transition-delay: 0.5s; }
-    .v-ok b { color: var(--ok); }
     .ge5 .v-ok { opacity: 1; transition-delay: 2.7s; }
 
-    /* ---------- Controls ---------- */
-    .ctl { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-    .ctl button {
-      appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
-      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; padding: 0; flex: none;
-      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-    }
-    .ctl button:hover { border-color: var(--blue); color: var(--blue-strong); background: var(--soft); }
-    .ctl button:focus-visible, .seg:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-    .ctl button svg { width: 11px; height: 11px; fill: currentColor; }
-    .ctl .play { background: var(--blue-strong); border-color: var(--blue-strong); color: #fff; }
-    .ctl .play:hover { background: #103a57; border-color: #103a57; color: #fff; }
-    .play .i-play { display: block; margin-left: 1px; }
-    .play .i-pause { display: none; }
-    .want-play .play .i-play { display: none; }
-    .want-play .play .i-pause { display: block; }
-    .segs { display: flex; flex: 1; gap: 5px; list-style: none; margin: 0; padding: 0; }
-    .segs li { flex: 1; }
-    .ctl .seg {
-      width: 100%; height: 18px; border: 0; border-radius: 0; background: none; position: relative; display: block;
-    }
-    .ctl .seg:hover { background: none; }
-    .seg::before, .seg i {
-      content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px;
-    }
-    .seg::before { background: var(--line); transition: background-color 0.15s ease; }
-    .seg:hover::before { background: #d3dae3; }
-    .seg i { background: var(--blue-strong); transform-origin: left; transform: scaleX(0); }
-    .seg.done i, .seg.cur i { transform: scaleX(1); }
-    .playing .seg.cur i { animation: fill var(--d, 3s) linear both; }
-    @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    .count { font-family: var(--mono); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-    /* ---------- Flying records ---------- */
-    .fly { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 9; }
-    .fly i {
-      position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
-      background: var(--c); box-shadow: 0 0 0 4px rgba(255,255,255,0.9), 0 0 0 5px var(--c);
-    }
-
-    /* jumps between non-adjacent steps skip the choreography */
-    .jump *, .jump *::before, .jump *::after { transition-delay: 0s !important; transition-duration: 0.2s !important; }
-    .reduce *, .reduce *::before, .reduce *::after {
-      transition-delay: 0s !important; transition-duration: 0.01s !important; animation: none !important;
-    }
-
     @media (max-width: 560px) {
-      :root { --label: 80px; --x0: 13%; --xp: 45%; --xr: 77%; }
-      .lg { display: none; }
-      .sm { display: inline; }
-      .w { padding: 16px 14px 12px; }
-      .hd { grid-template-columns: 1fr; gap: 6px; margin-bottom: 14px; }
-      .hd-num { font-size: 22px; }
-      .hd-item h3 { font-size: 16px; }
-      .hd-item p { font-size: 13px; }
-      .lab b { font-size: 11px; }
-      .lab i { display: none; }
-      .blk { font-size: 10px; }
-      .tag { padding: 2px 6px; font-size: 10px; left: calc(var(--xp) + 6px); }
-      .eyebrow { letter-spacing: 0.05em; font-size: 9.5px; }
-      .tx-grid { grid-template-columns: 104px minmax(0, 1fr); column-gap: 10px; row-gap: 8px; }
-      .gl { display: none; }
-      .u1 { grid-area: 1 / 1; } .s1 { grid-area: 1 / 2; }
-      .u2 { grid-area: 2 / 1; } .s2 { grid-area: 2 / 2; }
-      .u3 { grid-area: 3 / 1; } .s3 { grid-area: 3 / 2; }
-      .foot { grid-area: 4 / 1 / 5 / 3; min-height: 48px; }
-      .v-ok { grid-area: 5 / 1 / 6 / 3; min-height: 36px; }
-      .note { flex-direction: column; gap: 1px; }
-      .use { align-self: center; padding: 6px 7px; gap: 5px; }
-      .use code { font-size: 10.5px; }
-      .slot { min-height: 62px; padding: 7px 9px; }
-      .slot::before { left: -11px; top: 50%; width: 10px; height: 1.5px; }
+      :root { --x0: 13%; --xp: 45%; --xr: 77%; }
+      .tag { left: calc(var(--xp) + 6px); }
     }
   </style>
 </head>
@@ -538,180 +292,30 @@
     </div>
   </div>
 
+  <script src="anim-kit.js"></script>
   <script>
-    (function () {
-      var root = document.getElementById('w');
-      var N = 6;
-      var DUR = [3200, 3400, 3600, 3800, 4400, 7500];
-      var TITLES = ['One turn, three tool calls', 'The model is not running', 'Pause, mid-flight',
-                    'Ten minutes pass', 'Naive resume', 'Reconciled resume'];
-      var PILL = [['0 of 3 paired', ''], ['1 of 3 paired', ''], ['1 of 3 paired', ''], ['1 of 3 paired', ''],
-                  ['1 of 3 paired · rejected', 'err'], ['3 of 3 paired · valid', 'ok']];
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      var cur = -1;          // -1 = blank stage before the first step
-      var wantPlay = !reduce; // the reader's intent
-      var inView = false;
-      var timer = null;
-      var fx = [];
-
-      var $ = function (id) { return document.getElementById(id); };
-      var heads = [].slice.call($('heads').children);
-      var segsEl = $('segs');
-      var segs = [];
-      for (var i = 0; i < N; i++) {
-        var li = document.createElement('li');
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'seg';
-        b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + TITLES[i]);
-        b.style.setProperty('--d', DUR[i] + 'ms');
-        b.appendChild(document.createElement('i'));
-        (function (n) { b.addEventListener('click', function () { manual(n); }); })(i);
-        li.appendChild(b); segsEl.appendChild(li); segs.push(b);
-      }
-
-      function active() { return wantPlay && inView && !document.hidden; }
-
-      function later(fn, ms) { fx.push(setTimeout(fn, ms)); }
-      function clearFx() {
-        fx.forEach(clearTimeout); fx = [];
-        [].slice.call(root.querySelectorAll('.fly')).forEach(function (n) { n.remove(); });
-      }
-
-      function setPill(text, cls) { var p = $('pill'); p.textContent = text; p.className = 'pill' + (cls ? ' ' + cls : ''); }
-
-      // A small record travelling from the runtime timeline into the transcript.
-      function fly(from, to, color) {
-        if (reduce || !from || !to || !from.animate) return;
-        var R = root.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-        if (!a.width || !b.width) return;
-        var x0 = a.left + a.width / 2 - R.left, y0 = a.top + a.height / 2 - R.top;
-        var x1 = b.left + Math.min(b.width / 2, 44) - R.left, y1 = b.top + 14 - R.top;
-        var o = document.createElement('div'); o.className = 'fly'; o.style.setProperty('--c', color);
-        var d = document.createElement('i'); o.appendChild(d); root.appendChild(o);
-        var D = 720;
-        o.animate([{ transform: 'translateX(' + x0 + 'px)' }, { transform: 'translateX(' + x1 + 'px)' }],
-                  { duration: D, easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'both' });
-        d.animate([{ transform: 'translateY(' + y0 + 'px)', opacity: 0 }, { opacity: 1, offset: 0.15 },
-                   { opacity: 1, offset: 0.85 }, { transform: 'translateY(' + y1 + 'px)', opacity: 0 }],
-                  { duration: D, easing: 'cubic-bezier(.6,0,.85,.5)', fill: 'both' })
-          .onfinish = function () { o.remove(); };
-      }
-
-      function choreograph(n) {
+    StepAnim({
+      durations: [3200, 3400, 3600, 3800, 4400, 7500],
+      titles: ['One turn, three tool calls', 'The model is not running', 'Pause, mid-flight',
+               'Ten minutes pass', 'Naive resume', 'Reconciled resume'],
+      pill: [['0 of 3 paired', ''], ['1 of 3 paired', ''], ['1 of 3 paired', ''], ['1 of 3 paired', ''],
+             ['1 of 3 paired \u00b7 rejected', 'err'], ['3 of 3 paired \u00b7 valid', 'ok']],
+      choreograph: function (n, a) {
         if (n === 1) {
-          setPill('0 of 3 paired', '');
-          later(function () { fly(root.querySelector('.cap'), $('s1'), '#1f7a55'); }, 1480);
-          later(function () { setPill('1 of 3 paired', ''); }, 2150);
+          a.setPill('0 of 3 paired', '');
+          a.later(function () { a.fly(a.root.querySelector('.cap'), a.$('s1'), '#1f7a55'); }, 1480);
+          a.later(function () { a.setPill('1 of 3 paired', ''); }, 2150);
         } else if (n === 5) {
-          setPill('1 of 3 paired', '');
-          later(function () { fly($('tagBuild'), $('s2'), '#c86d3b'); }, 280);
-          later(function () { setPill('2 of 3 paired', ''); }, 1000);
-          later(function () { fly($('tagFetch'), $('s3'), '#7c8694'); }, 880);
-          later(function () { setPill('3 of 3 paired', ''); }, 1600);
-          later(function () { fly($('tagRead'), $('note'), '#1b1f24'); }, 1480);
-          later(function () { setPill('3 of 3 paired · valid', 'ok'); }, 2700);
+          a.setPill('1 of 3 paired', '');
+          a.later(function () { a.fly(a.$('tagBuild'), a.$('s2'), '#c86d3b'); }, 280);
+          a.later(function () { a.setPill('2 of 3 paired', ''); }, 1000);
+          a.later(function () { a.fly(a.$('tagFetch'), a.$('s3'), '#7c8694'); }, 880);
+          a.later(function () { a.setPill('3 of 3 paired', ''); }, 1600);
+          a.later(function () { a.fly(a.$('tagRead'), a.$('note'), '#1b1f24'); }, 1480);
+          a.later(function () { a.setPill('3 of 3 paired \u00b7 valid', 'ok'); }, 2700);
         }
       }
-
-      function render(n, smooth) {
-        clearFx();
-        cur = n;
-        var cls = ['w'];
-        for (var k = 0; k <= n; k++) cls.push('ge' + k);
-        if (n >= 0) cls.push('at' + n);
-        if (!smooth) cls.push('jump');
-        if (reduce) cls.push('reduce');
-        if (wantPlay) cls.push('want-play');
-        if (active()) cls.push('playing');
-        root.className = cls.join(' ');
-        if (!smooth) {
-          void root.offsetWidth;
-          requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('jump'); }); });
-        }
-        var shown = Math.max(n, 0);
-        heads.forEach(function (h, k) {
-          h.classList.toggle('on', k === shown);
-          h.setAttribute('aria-hidden', k === shown ? 'false' : 'true');
-        });
-        segs.forEach(function (s, k) {
-          s.classList.toggle('done', k < n);
-          s.classList.toggle('cur', k === n);
-          if (k === n) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current');
-        });
-        $('num').textContent = '0' + (shown + 1);
-        $('count').textContent = (shown + 1) + ' / ' + N;
-        var p = PILL[shown]; setPill(p[0], p[1]);
-        if (smooth) choreograph(n);
-      }
-
-      function schedule() {
-        clearTimeout(timer);
-        if (!active() || cur < 0) return;
-        timer = setTimeout(advance, DUR[cur]);
-      }
-      function advance() {
-        if (cur >= N - 1) {
-          render(-1, false);
-          timer = setTimeout(function () { render(0, true); schedule(); }, 500);
-        } else {
-          render(cur + 1, true); schedule();
-        }
-      }
-      function sync() {
-        root.classList.toggle('want-play', wantPlay);
-        root.classList.toggle('playing', active());
-        $('play').setAttribute('aria-label', wantPlay ? 'Pause animation' : 'Play animation');
-        $('heads').setAttribute('aria-live', wantPlay ? 'off' : 'polite');
-        clearTimeout(timer);
-        if (!active()) return;
-        if (cur < 0) { render(0, true); }
-        schedule();
-      }
-      function manual(n) {
-        wantPlay = false;
-        clearTimeout(timer);
-        n = Math.max(0, Math.min(N - 1, n));
-        if (n !== cur) render(n, n === cur + 1);
-        sync();
-      }
-
-      $('play').addEventListener('click', function () {
-        wantPlay = !wantPlay;
-        if (wantPlay && cur >= 0) { sync(); clearTimeout(timer); advance(); }
-        else sync();
-      });
-      $('prev').addEventListener('click', function () { manual(cur - 1); });
-      $('next').addEventListener('click', function () { manual(cur + 1); });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') { manual(cur + 1); e.preventDefault(); }
-        else if (e.key === 'ArrowLeft') { manual(cur - 1); e.preventDefault(); }
-      });
-      document.addEventListener('visibilitychange', sync);
-
-      // Size the host iframe to the content (same-origin embed), so nothing is clipped on narrow screens.
-      function fit() {
-        try {
-          var f = window.frameElement;
-          if (f) f.style.height = Math.ceil(root.getBoundingClientRect().height) + 'px';
-        } catch (e) { /* cross-origin embed: keep the fixed height */ }
-      }
-      if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
-      window.addEventListener('load', fit);
-      fit();
-
-      if (reduce) {
-        render(0, false); sync();
-      } else if (window.IntersectionObserver) {
-        render(-1, false);
-        new IntersectionObserver(function (entries) {
-          inView = entries[0].isIntersecting;
-          sync();
-        }, { threshold: 0.35 }).observe(root);
-      } else {
-        inView = true; render(-1, false); sync();
-      }
-    })();
+    });
   </script>
 </body>
 </html>
