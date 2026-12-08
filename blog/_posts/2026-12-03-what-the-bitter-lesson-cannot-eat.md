@@ -12,7 +12,7 @@ tags:
 
 authors:
   - name: Jie-Jing Shao
-    url: "https://shaojj.github.io/"
+    url: "https://sh-jj.github.io/"
     affiliations:
       name: A*STAR CFAR
 
