@@ -103,6 +103,17 @@ $$x^2 + y^2 = z^2$$
             self.assertTrue((iclr_out / 'assets' / 'img' / '2027-04-30-agent-eval' / 'plot.png').exists())
             self.assertTrue((iclr_out / 'assets' / 'html' / '2027-04-30-agent-eval' / 'widget.html').exists())
 
+    def test_index_card_prefers_summary_over_description(self):
+        post = {
+            'slug': 'demo', 'date': '2026-12-02', 'tags': ['Notes'], 'read_minutes': 3,
+            'meta': {'title': 'Demo', 'description': 'Long abstract for the post page.'},
+        }
+        self.assertIn('<p>Long abstract for the post page.</p>', blog_builder.render_post_card_html(post))
+        post['meta']['summary'] = 'Short card blurb.'
+        card = blog_builder.render_post_card_html(post)
+        self.assertIn('<p>Short card blurb.</p>', card)
+        self.assertNotIn('Long abstract', card)
+
     def test_validation_catches_iclr_violations(self):
         with tempfile.TemporaryDirectory() as tmp:
             blog_dir = Path(tmp) / 'blog'
@@ -126,6 +137,16 @@ Text with <d-cite key="missing"></d-cite>.
             self.assertTrue(any('math/LaTeX' in e for e in errors))
             self.assertTrue(any('hyperlinks' in e for e in errors))
             self.assertTrue(any('bibliography' in e for e in errors))
+
+    def test_citation_popup_keeps_organization_names(self):
+        short = blog_builder.format_authors_short
+        self.assertEqual(short('{Hugging Face}'), 'Hugging Face')
+        self.assertEqual(
+            short('{Cybersecurity and Infrastructure Security Agency} and {National Security Agency}'),
+            'Cybersecurity and Infrastructure Security Agency & National Security Agency',
+        )
+        self.assertEqual(short('Yao, Shunyu and Zhao, Jeffrey and Yu, Dian'), 'Yao et al.')
+        self.assertEqual(short('Shunyu Yao'), 'Yao')
 
 
 if __name__ == '__main__':

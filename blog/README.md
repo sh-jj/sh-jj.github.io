@@ -34,6 +34,8 @@ python3 scripts/build_blog.py
 ```
 Compiles all `blog/_posts/*.md` into `blog/posts/<slug>.html` (with MathJax, TOC, hoverable `<d-cite>` citations, `<d-footnote>` footnotes, and figures) and updates `blog.html`.
 
+The card on `blog.html` shows the post's `description`. If the description is long, add an optional `summary:` line to the front matter; the card then shows the summary and the post page keeps the full description.
+
 ### 3. Validate against ICLR 2027 submission rules
 ```bash
 python3 scripts/build_blog.py --check

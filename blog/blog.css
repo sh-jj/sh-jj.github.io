@@ -135,6 +135,9 @@ a.tag:hover { background: #d6e7f3; text-decoration: none; }
 .rounded { border-radius: 8px; }
 .z-depth-1 { box-shadow: 0 4px 16px rgba(15, 23, 34, 0.08); }
 .l-body-outset, .l-page { margin: 1.8em 0; }
+/* A figure next to a code block; the two stack on narrow screens */
+.figure-code figure, .figure-code pre { margin: 0; }
+.figure-code pre { font-size: 12.5px; line-height: 1.5; padding: 14px; }
 
 /* Distill citations & footnotes with hover tooltips */
 .d-cite-wrap, .d-footnote-wrap {

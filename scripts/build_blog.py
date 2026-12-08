@@ -201,6 +201,8 @@ def parse_bibtex(text):
                     pos += 1
                 val = text[start:pos]
             val = re.sub(r'\s+', ' ', val).strip()
+            if fname == 'author':
+                fields['author_raw'] = val  # braces mark organization names
             val = val.replace('{', '').replace('}', '')
             fields[fname] = val
         entries[key] = fields
@@ -211,10 +213,15 @@ def parse_bibtex(text):
 def format_authors_short(author_str):
     if not author_str:
         return 'Unknown'
-    authors = [a.strip() for a in re.split(r'\s+and\s+', author_str) if a.strip()]
+    # An "and" inside {braces} belongs to an organization name, not the author list.
+    authors = [a.strip() for a in re.split(r'\s+and\s+(?![^{}]*\})', author_str) if a.strip()]
     surnames = []
     for a in authors:
-        if ',' in a:
+        organization = re.fullmatch(r'\{([^{}]*)\}', a)
+        a = a.replace('{', '').replace('}', '')
+        if organization:
+            surnames.append(a)
+        elif ',' in a:
             surnames.append(a.split(',', 1)[0].strip())
         else:
             surnames.append(a.split()[-1].strip())
@@ -352,7 +359,7 @@ def render_markdown_body(body_md, bib_entries, asset_prefix='../'):
             nums.append(f'<a href="#ref-{html.escape(k)}">{num}</a>')
             entry = bib_entries.get(k)
             if entry:
-                short = format_authors_short(entry.get('author', ''))
+                short = format_authors_short(entry.get('author_raw', ''))
                 year = entry.get('year', '')
                 title = entry.get('title', k)
                 tips.append(f'[{num}] {short} ({year}). {title}')
@@ -891,7 +898,8 @@ def build_blog(blog_dir=DEFAULT_BLOG_DIR, index_html=DEFAULT_INDEX_HTML):
 def render_post_card_html(post):
     href = f"blog/posts/{post['slug']}.html"
     title = html.escape(str(post['meta'].get('title', post['slug'])))
-    desc = html.escape(str(post['meta'].get('description', '')))
+    # Optional `summary` is a shorter blurb for the index card only; the post page keeps `description`.
+    desc = html.escape(str(post['meta'].get('summary') or post['meta'].get('description', '')))
     date_str = str(post['date'])
     display_date = format_display_date(date_str)
     tags = post['tags']
