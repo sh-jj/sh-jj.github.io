@@ -1274,7 +1274,7 @@ main > section:not([hidden]) { animation: page-in 180ms ease-out; }
 .pub-topic[id^="topic-"] { color: var(--topic-ink); scroll-margin-top: 150px; }
 
 /* Selected publications: larger artwork and a restrained editorial hierarchy. */
-#pubs-viewport[data-view="selected"] > p { font-size: 13px; margin-bottom: 20px; }
+#pubs-viewport > p { font-size: 13px; margin-bottom: 20px; }
 #pubs-viewport[data-view="selected"] li {
   grid-template-columns: 270px minmax(0, 1fr);
   gap: 28px;
@@ -1294,6 +1294,26 @@ main > section:not([hidden]) { animation: page-in 180ms ease-out; }
 #pubs-viewport[data-view="selected"] .paper-citation b { display: inline-block; padding: 3px 9px; font-weight: 650; }
 #pubs-viewport[data-view="selected"] .paper-title { color: #202f3c; font-size: 18px; line-height: 1.45; margin-bottom: 9px; }
 #pubs-viewport[data-view="selected"] .paper-authors { font-size: 13px; line-height: 1.7; margin-bottom: 12px; }
+.corr-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.16em;
+  color: currentColor;
+}
+.corr-mark {
+  display: inline-block;
+  margin-left: 2px;
+  line-height: 0;
+  vertical-align: 0.4em;
+  color: var(--text);
+  opacity: 0.85;
+}
+.corr-mark .corr-icon {
+  width: 0.82em;
+  height: 0.82em;
+  vertical-align: baseline;
+}
 #pubs-viewport[data-view="selected"] .pub-highlight {
   border-left: 2px solid #a6bfce; padding: 2px 0 2px 11px; margin: 13px 0;
   font-size: 13px; line-height: 1.6;

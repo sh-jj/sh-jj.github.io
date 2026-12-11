@@ -134,6 +134,34 @@ figure{margin:36px 0 0}
 figcaption{font-size:13.5px;line-height:1.5;color:var(--muted);margin-top:12px;max-width:760px}
 figcaption b{color:var(--ink);font-weight:600}
 
+/* abstract (2-col) + wide video stage with 5-column chapter rail */
+.abs-cols{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(28px,4vw,56px);align-items:start;margin-top:18px}
+.abs-thesis{margin:0;padding-left:18px;border-left:2px solid var(--sib);font-size:17.5px;line-height:1.58;font-weight:500;color:var(--ink)}
+.abs-detail{min-width:0}
+.abs-detail p{margin:0;font-size:15px;line-height:1.66;color:#34445A}
+.abs-detail p+p{margin-top:12px}
+.video-stage{margin:36px 0 0;scroll-margin-top:76px}
+.video-card{background:var(--white);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.video-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--rule)}
+.video-label{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.video-tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sib);font-weight:500;white-space:nowrap}
+.video-tag i{width:7px;height:7px;border-radius:50%;background:var(--sib);box-shadow:0 0 0 3px var(--sib-soft);display:inline-block}
+.video-sub{font-size:13.5px;color:var(--muted)}
+.video-meta{font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.video-frame{background:var(--paper);line-height:0}
+.video-frame video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:var(--paper)}
+.video-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule);background:#FAFBFD}
+.vchap{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border:0;border-right:1px solid var(--rule);background:transparent;color:var(--muted);text-align:left;font-family:var(--f-body);cursor:pointer;transition:background .15s,color .15s}
+.vchap:last-child{border-right:0}
+.vchap::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:transparent;transition:background .15s}
+.vchap .vt{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted);font-variant-numeric:tabular-nums}
+.vchap .vn{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+.vchap:hover{background:var(--white)}
+.vchap[aria-current="true"]{background:var(--white)}
+.vchap[aria-current="true"]::before{background:var(--sib)}
+.vchap[aria-current="true"] .vt,.vchap[aria-current="true"] .vn{color:var(--sib)}
+.vchap:focus-visible{outline:2px solid var(--sib);outline-offset:-2px}
+
 /* relation chart */
 .chart{background:var(--white);border:1px solid var(--rule);border-radius:14px;padding:26px 26px 20px;margin-top:36px}
 .chart-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
@@ -240,6 +268,12 @@ th.mean,td.mean{background:#F7F9FB}
   .duo{grid-template-columns:1fr}
   .nav-links{display:none}
 }
+@media (max-width:780px){
+  .abs-cols{grid-template-columns:1fr;gap:18px}
+}
+@media (max-width:620px){
+  .video-rail{grid-template-columns:repeat(5,minmax(112px,1fr));overflow-x:auto}
+}
 @media (max-width:720px){
   .hero-in{padding-block:380px 40px}
   .hero-copy{background:rgba(255,255,255,.9);border-radius:14px}
@@ -263,7 +297,7 @@ th.mean,td.mean{background:#F7F9FB}
   <div class="nav-in">
     <a class="brand" href="#top"><i></i>Cheap to Adapt, Easy to Attack</a>
     <div class="nav-links">
-      <a href="#threat">Threat</a><a href="#lineage">Lineage</a><a href="#mechanism">Mechanism</a><a href="#bank">Model Bank</a><a href="#defense">Defense</a><a href="#cite">BibTeX</a><a href="../">Home</a>
+      <a href="#video">Video</a><a href="#threat">Threat</a><a href="#lineage">Lineage</a><a href="#mechanism">Mechanism</a><a href="#bank">Model Bank</a><a href="#defense">Defense</a><a href="#cite">BibTeX</a><a href="../">Home</a>
     </div>
   </div>
 </nav>
@@ -292,6 +326,7 @@ th.mean,td.mean{background:#F7F9FB}
       <div class="btns">
         <a class="btn solid" href="https://arxiv.org/abs/2612.16507" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6 8.5h5M6 11h5"/></svg>Paper <small>arXiv</small></a>
         <a class="btn" href="https://github.com/Tauhmax/Sibling-Attack" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4"/></svg>Code <small>GitHub</small></a>
+        <a class="btn" href="#video"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.6v8.8L12.4 8z"/></svg>Video <small>1:05</small></a>
         <a class="btn" href="#cite"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5h4v4H4.5L3 11.5zM9 4.5h4v4h-2.5L9 11.5z"/></svg>BibTeX</a>
       </div>
     </div>
@@ -315,11 +350,39 @@ th.mean,td.mean{background:#F7F9FB}
 
 <main>
   <section class="sec" id="abstract">
-    <div class="wrap narrow">
+    <div class="wrap">
       <div class="kicker">Abstract</div>
-      <p class="lead">Typed decision models are cheap to build: developers quickly adapt a few public backbone checkpoints and deploy them for sensitive decisions such as financial risk assessment. We show that this also makes them <b>easy to attack</b>. The <b>sibling attack</b> crafts adversarial image perturbations on a public sibling adapted from the same checkpoint as a private target.</p>
-      <p>Across six held-out targets, sibling-crafted perturbations flip 55.9% of initially correct decisions, compared with 15.4% for the shared ancestor and 62.5% for white-box attacks on the same targets. Layer-depth and gradient analyses reveal that this sibling advantage crystallizes at the final decision readout and siblings retain shared spatial sensitivities and aligned perturbation directions.</p>
-      <p>We then propose alignment-based fusion rules on a bank of public models to improve transfer across scales. Across six held-out targets and three seeds, fusion raises the mean ASR over a single D3-9B source from 12.9% to 27.3% on Hateful Memes, 20.1% to 48.7% on FinMME, 13.6% to 39.6% on KIE, and 21.0% to 52.1% on DecisionRobust. We also evaluate the model-bank attack on two commercial APIs, including Jev. Adversarial training mitigates model-bank attacks within the training domain, whereas its effects on other domains are smaller and less consistent, underscoring the need for lineage-aware defenses for private decision models.</p>
+      <div class="abs-cols">
+        <p class="abs-thesis">Typed decision models are cheap to build: developers quickly adapt a few public backbone checkpoints and deploy them for sensitive decisions such as financial risk assessment. We show that this also makes them <b>easy to attack</b>. The <b>sibling attack</b> crafts adversarial image perturbations on a public sibling adapted from the same checkpoint as a private target.</p>
+        <div class="abs-detail">
+          <p>Across six held-out targets, sibling-crafted perturbations flip 55.9% of initially correct decisions, compared with 15.4% for the shared ancestor and 62.5% for white-box attacks on the same targets. Layer-depth and gradient analyses reveal that this sibling advantage crystallizes at the final decision readout and siblings retain shared spatial sensitivities and aligned perturbation directions.</p>
+          <p>We then propose alignment-based fusion rules on a bank of public models to improve transfer across scales. Across six held-out targets and three seeds, fusion raises the mean ASR over a single D3-9B source from 12.9% to 27.3% on Hateful Memes, 20.1% to 48.7% on FinMME, 13.6% to 39.6% on KIE, and 21.0% to 52.1% on DecisionRobust. We also evaluate the model-bank attack on two commercial APIs, including Jev. Adversarial training mitigates model-bank attacks within the training domain, whereas its effects on other domains are smaller and less consistent, underscoring the need for lineage-aware defenses for private decision models.</p>
+        </div>
+      </div>
+      <figure class="video-stage" id="video" aria-label="One-minute narrated overview video">
+        <div class="video-card">
+          <div class="video-bar">
+            <div class="video-label">
+              <span class="video-tag"><i aria-hidden="true"></i>Video overview</span>
+              <span class="video-sub">One-minute narrated walkthrough</span>
+            </div>
+            <span class="video-meta">1:05 · 1080p · Audio</span>
+          </div>
+          <div class="video-frame">
+            <video id="overview-video" controls preload="metadata" playsinline>
+              <source src="assets/Cheap-to-Adapt-Easy-to-Attack.mp4#t=0.05" type="video/mp4">
+              Your browser does not support HTML5 video. <a href="assets/Cheap-to-Adapt-Easy-to-Attack.mp4">Download the video (11 MB)</a>.
+            </video>
+          </div>
+          <div class="video-rail" role="group" aria-label="Jump to video chapter">
+            <button class="vchap" type="button" data-t="0" aria-current="true"><span class="vt">0:00</span><span class="vn">Setting</span></button>
+            <button class="vchap" type="button" data-t="12"><span class="vt">0:12</span><span class="vn">Sibling</span></button>
+            <button class="vchap" type="button" data-t="33"><span class="vt">0:33</span><span class="vn">Mechanism</span></button>
+            <button class="vchap" type="button" data-t="45"><span class="vt">0:45</span><span class="vn">Model bank</span></button>
+            <button class="vchap" type="button" data-t="54"><span class="vt">0:54</span><span class="vn">Defense</span></button>
+          </div>
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -493,6 +556,28 @@ th.mean,td.mean{background:#F7F9FB}
 
 <script>
 (() => {
+  /* ---------- overview video chapter pills ---------- */
+  const ov = document.getElementById('overview-video');
+  const chaps = [...document.querySelectorAll('.vchap')];
+  if (ov && chaps.length) {
+    const setActive = idx => chaps.forEach((b, i) => b.setAttribute('aria-current', String(i === idx)));
+    const syncChap = () => {
+      const t = ov.currentTime || 0;
+      let active = 0;
+      chaps.forEach((b, i) => { if (t >= Number(b.dataset.t) - 0.25) active = i; });
+      setActive(active);
+    };
+    const seekTo = (sec, idx) => {
+      setActive(idx);
+      const go = () => { ov.currentTime = sec; ov.play().catch(() => {}); };
+      if (ov.readyState >= 1) go();
+      else { ov.addEventListener('loadedmetadata', go, { once: true }); ov.load(); }
+    };
+    chaps.forEach((b, i) => b.addEventListener('click', () => seekTo(Number(b.dataset.t), i)));
+    ov.addEventListener('timeupdate', syncChap);
+    ov.addEventListener('seeked', syncChap);
+  }
+
   /* ---------- copy BibTeX ---------- */
   const btn = document.getElementById('copy-bib');
   btn.addEventListener('click', () => {

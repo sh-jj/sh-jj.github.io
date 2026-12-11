@@ -1284,7 +1284,7 @@ main > section:not([hidden]) { animation: page-in 180ms ease-out; }
 .pub-topic[id^="topic-"] { color: var(--topic-ink); scroll-margin-top: 150px; }
 
 /* Selected publications: larger artwork and a restrained editorial hierarchy. */
-#pubs-viewport[data-view="selected"] > p { font-size: 13px; margin-bottom: 20px; }
+#pubs-viewport > p { font-size: 13px; margin-bottom: 20px; }
 #pubs-viewport[data-view="selected"] li {
   grid-template-columns: 270px minmax(0, 1fr);
   gap: 28px;
@@ -1304,6 +1304,26 @@ main > section:not([hidden]) { animation: page-in 180ms ease-out; }
 #pubs-viewport[data-view="selected"] .paper-citation b { display: inline-block; padding: 3px 9px; font-weight: 650; }
 #pubs-viewport[data-view="selected"] .paper-title { color: #202f3c; font-size: 18px; line-height: 1.45; margin-bottom: 9px; }
 #pubs-viewport[data-view="selected"] .paper-authors { font-size: 13px; line-height: 1.7; margin-bottom: 12px; }
+.corr-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.16em;
+  color: currentColor;
+}
+.corr-mark {
+  display: inline-block;
+  margin-left: 2px;
+  line-height: 0;
+  vertical-align: 0.4em;
+  color: var(--text);
+  opacity: 0.85;
+}
+.corr-mark .corr-icon {
+  width: 0.82em;
+  height: 0.82em;
+  vertical-align: baseline;
+}
 #pubs-viewport[data-view="selected"] .pub-highlight {
   border-left: 2px solid #a6bfce; padding: 2px 0 2px 11px; margin: 13px 0;
   font-size: 13px; line-height: 1.6;
@@ -1458,6 +1478,9 @@ main > section:not([hidden]) { animation: page-in 180ms ease-out; }
 @media (hover: none) { .profile-link { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .profile-link, .profile-tooltip { transition: none; } }
 
+.profile-copy { font-family: inherit; line-height: inherit; cursor: pointer; }
+.profile-copy-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.profile-copy.copy-feedback .profile-tooltip { visibility: visible; opacity: 1; }
 
 /* Homepage photography preview only. */
 .photo-preview-heading { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; }
@@ -1719,8 +1742,21 @@ main > section:not([hidden]) { animation: page-in 180ms ease-out; }
             -->
             <!-- 1. Selected Works: image cards -->
             <template id="template-selected">
-                <p>(* denotes equal contributions)</p>
+                <p>(* denotes equal contributions; <svg class="corr-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.8"/><path d="M2.2 4.2 8 8.6l5.8-4.4"/></svg> denotes corresponding author)</p>
                 <ul>
+                    <li id="pub-sibling-attack" class="pub-item-with-img" data-topics="llm-reasoning">
+                        <img class="pub-thumbnail" src="img/optimized/sibling_attack_selected.webp" data-original="img/paper/sibling_attack_selected.png" width="900" height="600" decoding="async" alt="Cheap to Adapt, Easy to Attack: a public ancestor branches into a public sibling and a locked private target; a zero-query perturbation transfers from the sibling to flip the target's decision (55.9% ASR vs 15.4% ancestor), and a public model bank extends attacks to unknown-lineage targets (14.2% to 33.5% ASR)" loading="lazy">
+                        <div class="pub-content">
+                            <div class="paper-citation"><b>Preprint 2026</b></div>
+                            <h3 class="paper-title"><a href="https://arxiv.org/abs/2612.16507">Cheap to Adapt, Easy to Attack: Shared Adversarial Vulnerabilities Across Typed Decision Models</a></h3>
+                            <p class="paper-authors">Tao Han, Haiyan Yin, <b>Jie-Jing Shao</b><sup class="corr-mark" title="Corresponding author" aria-label="corresponding author"><svg class="corr-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.8"/><path d="M2.2 4.2 8 8.6l5.8-4.4"/></svg></sup>.</p>
+                            <div class="pub-links">
+                                <a class="pub-resource-primary" href="https://arxiv.org/abs/2612.16507">Paper</a>
+                                <a class="pub-resource-primary" href="Sibling-Attack/index.html">Project Page</a>
+                                <a class="pub-resource-primary" href="https://github.com/Tauhmax/Sibling-Attack">Code</a>
+                            </div>
+                        </div>
+                    </li>
                     <li id="pub-formalimg" class="pub-item-with-img" data-topics="llm-reasoning neuro-symbolic benchmarks">
                         <img class="pub-thumbnail" src="img/optimized/formalimg_selected.webp" data-original="img/paper/formalimg_selected.png" width="900" height="375" decoding="async" alt="FormalImG benchmark examples showing concept and structural compositional generalization in text-to-image models, alongside a semantic-space diagram" loading="lazy">
                         <div class="pub-content">
@@ -1934,8 +1970,10 @@ main > section:not([hidden]) { animation: page-in 180ms ease-out; }
 
             <!-- 3. By Date -->
             <template id="template-date">
+<p>(* denotes equal contributions; <svg class="corr-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.8"/><path d="M2.2 4.2 8 8.6l5.8-4.4"/></svg> denotes corresponding author)</p>
 <div class="pub-year">2026</div>
 <ul>
+<li data-paper-id="sibling-attack" class="pub-card" data-topics="llm-reasoning"><div class="pub-content"><h3 class="paper-title"><a href="https://arxiv.org/abs/2612.16507">Cheap to Adapt, Easy to Attack: Shared Adversarial Vulnerabilities Across Typed Decision Models</a></h3><p class="paper-authors">Tao Han, Haiyan Yin, <b>Jie-Jing Shao</b><sup class="corr-mark" title="Corresponding author" aria-label="corresponding author"><svg class="corr-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.8"/><path d="M2.2 4.2 8 8.6l5.8-4.4"/></svg></sup>.</p><div class="paper-citation"><b>Preprint 2026</b>. (<a href="Sibling-Attack/index.html">Webpage</a>, <a href="https://github.com/Tauhmax/Sibling-Attack">Code</a>)</div></div></li>
 <li data-paper-id="nesyproact" id="pub-nesyproact" class="pub-card" data-topics="agents llm-reasoning neuro-symbolic"><div class="pub-content"><h3 class="paper-title"><a href="https://openreview.net/pdf?id=9xteuRjHr7">NesyProAct: Proactive Neural-Symbolic Control for Web Agents</a></h3><p class="paper-authors">Tianyi Tang, Keyi Xiang, <b>Jie-Jing Shao</b>, Yueming Lyu, Ivor Tsang, Yew-Soon Ong, Haiyan Yin.</p><div class="paper-citation">In: Advances in Neural Information Processing Systems (<b>NeurIPS'26</b>).</div></div></li>
 <li data-paper-id="formalimg" class="pub-card" data-topics="llm-reasoning neuro-symbolic benchmarks"><div class="pub-content"><h3 class="paper-title"><a href="https://openreview.net/forum?id=2arihe2d1t">FormalImG: Evaluating Structural Compositional Generalization for T2I Models</a></h3><p class="paper-authors">Hong-Jie You, <b>Jie-Jing Shao</b>, Xiao-Wen Yang, Zhi-Fan Wu, Lin-Han Jia, Lan-Zhe Guo, Yu-Feng Li.</p><div class="paper-citation">In: Findings of the 2026 Conference on Empirical Methods in Natural Language Processing (<b>Findings of EMNLP'26</b>). (<a href="https://github.com/yhj137/FormalImG">Code</a>)</div></div></li>
 <li class="pub-card" data-topics="weakly-supervised neuro-symbolic"><div class="pub-content"><h3 class="paper-title"><a href="https://crad.ict.ac.cn/en/article/doi/10.7544/issn1000-1239.202660454">Knowledge-Guided Active Learning for Explainable Human-AI Collaboration</a></h3><p class="paper-authors"><b>Jie-Jing Shao</b>, Ming Yang, Xiao-Wen Yang, Yu-Feng Li.</p><div class="paper-citation"><b>Journal of Computer Research and Development, 2026 (In Chinese)</b>.</div></div></li>
@@ -1947,7 +1985,6 @@ main > section:not([hidden]) { animation: page-in 180ms ease-out; }
 <li class="pub-card" data-topics="weakly-supervised neuro-symbolic"><div class="pub-content"><h3 class="paper-title">Quantitative Estimation of Target Task Performance from Unsupervised Pretext Task in Semi/Self-Supervised Learning</h3><p class="paper-authors">Lin-Han Jia, Siyu Han, Wen-Chao Hu, <b>Jie-Jing Shao</b>, Wen-Da Wei, Zhi Zhou, Lan-Zhe Guo, Yu-Feng Li.</p><div class="paper-citation">In: Proceedings of the 43rd International Conference on Machine Learning (<b>ICML'26</b>).</div></div></li>
 <li data-paper-id="chinatravel" class="pub-card" data-topics="agents benchmarks neuro-symbolic llm-reasoning"><div class="pub-content"><h3 class="paper-title"><a href="https://openreview.net/forum?id=0YRVlxY9BH">ChinaTravel: An Open-Ended Travel Planning Benchmark with Compositional Constraint Validation for Language Agents</a></h3><p class="paper-authors"><b>Jie-Jing Shao*</b>, Bo-Wen Zhang*, Xiao-Wen Yang*, Bai-Zhi Chen, Si-Yu Han, Jing-Hao Pang, Wen-Da Wei, Guohao Cai, Zhenhua Dong, Lan-Zhe Guo, Yu-Feng Li.</p><div class="paper-citation">In: Proceedings of The 14th International Conference on Learning Representations (<b>ICLR'26</b>). <br/> The preliminary version is accepted on the LLM Evals Workshop @ NeurIPS 2025. (<a href="ChinaTravel/index.html">Webpage</a>, <a href="ChinaTravel/static/images/ChinaTravel_ICLR2026_poster.pdf">Poster</a>, <a href="https://www.bilibili.com/video/BV1U2oGBZE2o/?share_source=copy_web&amp;vd_source=97c152cc57c83609f661bb6c4232188c&amp;t=1721">Video</a>, <a href="https://github.com/LAMDASZ-ML/ChinaTravel">Code</a>)</div></div></li>
 <li data-paper-id="travel-review" class="pub-card" data-topics="agents benchmarks llm-reasoning"><div class="pub-content"><h3 class="paper-title"><a href="https://journal.hep.com.cn/fcs/EN/10.1007/s11704-026-52004-z">A Review of the IJCAI 2025 Travel Planning Challenge: Bench-marking LLM Agents with Compositional Constraints</a></h3><p class="paper-authors">Bo-Wen Zhang*, Jin Ye*, <b>Jie-Jing Shao*</b>, Xiao-Wen Yang, Kun-Yang Yu, Zhi Zhou, Yu-Feng Li, Lan-Zhe Guo.</p><div class="paper-citation"><b>Frontiers of Computer Science</b>, 2026. DOI: 10.1007/s11704-026-52004-z.</div></div></li>
-<li data-paper-id="sibling-attack" id="pub-sibling-attack" class="pub-card" data-topics="llm-reasoning"><div class="pub-content"><h3 class="paper-title"><a href="https://arxiv.org/abs/2612.16507">Cheap to Adapt, Easy to Attack: Shared Adversarial Vulnerabilities Across Typed Decision Models</a></h3><p class="paper-authors">Tao Han, Haiyan Yin, <b>Jie-Jing Shao</b>.</p><div class="paper-citation"><b>Preprint 2026</b>. (<a href="Sibling-Attack/index.html">Webpage</a>, <a href="https://github.com/Tauhmax/Sibling-Attack">Code</a>)</div></div></li>
 <li data-paper-id="hcapo" class="pub-card" data-topics="agents llm-reasoning"><div class="pub-content"><h3 class="paper-title"><a href="https://arxiv.org/abs/2603.08754">Hindsight Credit Assignment for Long-Horizon LLM Agents</a></h3><p class="paper-authors">Hui-Ze Tan, Xiao-Wen Yang, Hao Chen, <b>Jie-Jing Shao</b>, Yi Wen, Yuteng Shen, Weihong Luo, Xiku Du, Lan-Zhe Guo, Yu-Feng Li.</p><div class="paper-citation"><b>Preprint 2026</b>.</div></div></li>
 <li class="pub-card" data-topics="agents benchmarks llm-reasoning"><div class="pub-content"><h3 class="paper-title"><a href="https://openreview.net/pdf?id=SXKIaWTe4N">Mind the Gap to Trustworthy LLM Agents: A Systematic Evaluation on Constraint Satisfaction for Real-World Travel Planning</a></h3><p class="paper-authors">Bo-Wen Zhang*, Jin Ye*, <b>Jie-Jing Shao*</b>, Yu-Feng Li, Lan-Zhe Guo.</p><div class="paper-citation"><b>Preprint 2026</b>. Best Student Paper Award, AAAI 2026 Workshop on Trust and Control in Agentic AI.</div></div></li>
 <li class="pub-card" data-topics="llm-reasoning"><div class="pub-content"><h3 class="paper-title"><a href="https://arxiv.org/abs/2502.04404">Step Back to Leap Forward: Self-Backtracking for Boosting Reasoning of Language Models</a></h3><p class="paper-authors">Xiao-Wen Yang, Xuan-Yi Zhu, Wen-Da Wei, Ding-Chu Zhang, <b>Jie-Jing Shao</b>, Zhi Zhou, Lan-Zhe Guo, Yu-Feng Li.</p><div class="paper-citation">In: Proceedings of the 40th AAAI conference on Artificial Intelligence (<b>AAAI'26</b>).</div></div></li>
