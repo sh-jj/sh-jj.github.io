@@ -712,6 +712,18 @@ def render_post_page(post, body_html, citations_order, bib_entries, footnotes, h
 
     citation_html = render_citation_html(post)
 
+    # `lead_figure: true` puts the body's opening figure under the title in place of the
+    # description (still used for the meta tag, index card and ICLR export).
+    subtitle_html = f'<p class="article-sub">{desc}</p>'
+    if str(post['meta'].get('lead_figure', '')).lower() == 'true':
+        lead = re.match(r'\s*(?:<p>)?(<figure class="distill-figure">.*?</figure>)(?:</p>)?\s*', body_html, re.DOTALL)
+        if lead:
+            subtitle_html = lead.group(1)
+            body_html = body_html[lead.end():]
+
+    # `title_one_line: true` shrinks the title with the column so it stays on one line.
+    fit_title_cls = ' fit-title' if str(post['meta'].get('title_one_line', '')).lower() == 'true' else ''
+
     footnotes_html = ''
     if footnotes:
         fn_items = ''.join(
@@ -771,7 +783,7 @@ def render_post_page(post, body_html, citations_order, bib_entries, footnotes, h
   <main class="blog-main">
     <div class="article-layout{has_toc_cls}">
       {toc_html}
-      <article class="article">
+      <article class="article{fit_title_cls}">
         <a class="article-back" href="../../blog.html">← All posts</a>
         <div class="post-meta">
           {tag_pills}
@@ -779,7 +791,7 @@ def render_post_page(post, body_html, citations_order, bib_entries, footnotes, h
           <span class="sep">{read_min} min read</span>
         </div>
         <h1>{title}</h1>
-        <p class="article-sub">{desc}</p>
+        {subtitle_html}
         <div class="article-byline">{byline_html}</div>
 
         <div class="article-body">

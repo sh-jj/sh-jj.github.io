@@ -114,6 +114,17 @@ $$x^2 + y^2 = z^2$$
         self.assertIn('<p>Short card blurb.</p>', card)
         self.assertNotIn('Long abstract', card)
 
+    def test_lead_figure_replaces_subtitle(self):
+        post = {
+            'slug': 'demo', 'date': '2026-12-02', 'tags': ['Notes'], 'read_minutes': 3,
+            'meta': {'title': 'Demo', 'description': 'Long abstract.', 'lead_figure': 'true'},
+        }
+        body = '<figure class="distill-figure"><img src="a.svg" alt=""></figure>\n<h2>Intro</h2>'
+        page = blog_builder.render_post_page(post, body, [], {}, [], [], False)
+        self.assertNotIn('class="article-sub"', page)
+        self.assertEqual(page.count('a.svg'), 1)
+        self.assertLess(page.index('a.svg'), page.index('class="article-byline"'))
+
     def test_validation_catches_iclr_violations(self):
         with tempfile.TemporaryDirectory() as tmp:
             blog_dir = Path(tmp) / 'blog'

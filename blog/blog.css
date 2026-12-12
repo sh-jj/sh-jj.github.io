@@ -74,6 +74,8 @@ a.tag:hover { background: #d6e7f3; text-decoration: none; }
   background: var(--soft); border: 1px solid var(--line);
 }
 .post-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* SVG thumbnails are diagrams: show them whole instead of cropping. */
+.post-thumb img[src$=".svg"] { object-fit: contain; background: #fff; }
 .blog-empty { color: var(--muted); padding: 40px 0; }
 
 /* Article & Distill-compatible layout */
@@ -105,7 +107,12 @@ a.tag:hover { background: #d6e7f3; text-decoration: none; }
 .article-back { font-size: 14px; display: inline-block; margin-bottom: 28px; }
 .article .post-meta { margin-bottom: 14px; }
 .article h1 { font-size: 38px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 14px; }
+.article.fit-title { container-type: inline-size; }
+.article.fit-title h1 { font-size: clamp(26px, 4.85cqi, 38px); }
 .article-sub { color: var(--muted); font-size: 18px; margin: 0 0 28px; }
+.article > .distill-figure { margin: 0 0 24px; text-align: center; }
+.article > .distill-figure img { width: 100%; height: auto; border-radius: 8px; }
+.article > .distill-figure figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 .article-byline { font-size: 14px; color: var(--muted); padding-bottom: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
 .article-body { font-size: 17px; line-height: 1.8; }
 .article-body h2 { font-size: 26px; line-height: 1.3; margin: 2.2em 0 0.6em; scroll-margin-top: 76px; }
