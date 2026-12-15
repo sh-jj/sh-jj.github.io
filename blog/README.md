@@ -36,6 +36,17 @@ Compiles all `blog/_posts/*.md` into `blog/posts/<slug>.html` (with MathJax, TOC
 
 The card on `blog.html` shows the post's `description`. If the description is long, add an optional `summary:` line to the front matter; the card then shows the summary and the post page keeps the full description.
 
+The Citation box at the end of a post cites the post itself. When the post has an accompanying arXiv paper, add a `citation:` block to the front matter and the box cites the paper instead (the BibTeX key still comes from `citation_key`):
+```yaml
+citation:
+  arxiv: "2612.19882"
+  primary_class: cs.AI
+  authors:
+    - First Author
+    - Second Author
+```
+The anonymized ICLR export comments this block out.
+
 ### 3. Validate against ICLR 2027 submission rules
 ```bash
 python3 scripts/build_blog.py --check

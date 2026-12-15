@@ -629,6 +629,15 @@ def build_citation_data(post, site_url=SITE_URL):
     if not author_names:
         author_names = ['Jie-Jing Shao']
 
+    # Optional `citation:` block: cite the accompanying arXiv paper instead of the post.
+    citation_meta = meta.get('citation') if isinstance(meta.get('citation'), dict) else {}
+    arxiv_id = str(citation_meta.get('arxiv', '')).strip()
+    paper_authors = citation_meta.get('authors')
+    if isinstance(paper_authors, list) and paper_authors:
+        author_names = [str(a).strip() for a in paper_authors if str(a).strip()]
+    raw_title = str(citation_meta.get('title', '')).strip() or raw_title
+    year = str(citation_meta.get('year', '')).strip() or year
+
     bib_authors = []
     for name in author_names:
         first, last = _split_author_name(name)
@@ -653,6 +662,28 @@ def build_citation_data(post, site_url=SITE_URL):
         cite_key = f'{surname_slug}{year}{topic}'
 
     post_url = f'{site_url.rstrip("/")}/blog/posts/{post["slug"]}.html'
+    if arxiv_id:
+        arxiv_url = f'https://arxiv.org/abs/{arxiv_id}'
+        primary_class = str(citation_meta.get('primary_class', '')).strip()
+        class_line = f'  primaryClass  = {{{primary_class}}},\n' if primary_class else ''
+        bibtex = (
+            f'@misc{{{cite_key},\n'
+            f'  author        = {{{bib_author_str}}},\n'
+            f'  title         = {{{raw_title}}},\n'
+            f'  year          = {{{year}}},\n'
+            f'  eprint        = {{{arxiv_id}}},\n'
+            f'  archivePrefix = {{arXiv}},\n'
+            f'{class_line}'
+            f'  url           = {{{arxiv_url}}}\n'
+            f'}}'
+        )
+        return {
+            'key': cite_key,
+            'bibtex': bibtex,
+            'plain': f'{plain_authors} ({year}). "{raw_title}." arXiv preprint arXiv:{arxiv_id}. {arxiv_url}',
+            'url': arxiv_url,
+            'lead': 'If you find this post useful, please cite the accompanying paper:',
+        }
     month_line = f'  month        = {{{month}}},\n' if month else ''
     bibtex = (
         f'@misc{{{cite_key},\n'
@@ -671,6 +702,7 @@ def build_citation_data(post, site_url=SITE_URL):
         'bibtex': bibtex,
         'plain': plain_citation,
         'url': post_url,
+        'lead': 'If you find this post useful, please cite it as:',
     }
 
 
@@ -679,7 +711,7 @@ def render_citation_html(post, site_url=SITE_URL):
     return (
         '<section class="article-appendix article-cite" id="citation">\n'
         '          <h2>Citation</h2>\n'
-        '          <p class="cite-lead">If you find this post useful, please cite it as:</p>\n'
+        f'          <p class="cite-lead">{html.escape(cite["lead"])}</p>\n'
         '          <div class="cite-box">\n'
         '            <div class="cite-box-head">\n'
         '              <span>BibTeX</span>\n'
@@ -1039,14 +1071,17 @@ def validate_post(post, blog_dir, anonymize=False):
 
 
 def rewrite_authors_for_anonymity(fm_text):
-    """Replace the authors block with Anonymous and comment out the real authors."""
+    """Replace the authors block with Anonymous and comment out the real authors and citation."""
     lines = fm_text.splitlines()
     out = []
     i = 0
     while i < len(lines):
-        if re.match(r'^authors\s*:', lines[i]):
-            out.append('authors:')
-            out.append('  - name: Anonymous')
+        if re.match(r'^(authors|citation)\s*:', lines[i]):
+            if lines[i].startswith('authors'):
+                out.append('authors:')
+                out.append('  - name: Anonymous')
+            else:
+                out.append(f'# {lines[i]}')
             i += 1
             while i < len(lines) and (lines[i].startswith(' ') or lines[i].startswith('\t') or not lines[i].strip()):
                 if lines[i].strip():

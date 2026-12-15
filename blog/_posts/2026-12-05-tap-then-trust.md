@@ -10,6 +10,15 @@ lead_figure: true
 title_one_line: true
 thumbnail: assets/img/2026-12-05-tap-then-trust/governance-cover.svg
 citation_key: shao2026tap
+citation:
+  arxiv: "2612.19882"
+  primary_class: cs.AI
+  authors:
+    - Jie-Jing Shao
+    - Xiao-Wen Yang
+    - Tao Han
+    - Lan-Zhe Guo
+    - Haiyan Yin
 tags:
   - Agentic System
   - Harness

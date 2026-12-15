@@ -125,6 +125,43 @@ $$x^2 + y^2 = z^2$$
         self.assertEqual(page.count('a.svg'), 1)
         self.assertLess(page.index('a.svg'), page.index('class="article-byline"'))
 
+    def test_citation_block_cites_the_arxiv_paper(self):
+        fm = (
+            'title: "Demo Paper"\n'
+            'date: 2026-12-02\n'
+            'citation_key: shao2026demo\n'
+            'citation:\n'
+            '  arxiv: "2612.00001"\n'
+            '  primary_class: cs.AI\n'
+            '  authors:\n'
+            '    - Jie-Jing Shao\n'
+            '    - Ada Lovelace\n'
+            'authors:\n'
+            '  - name: Jie-Jing Shao\n'
+            'tags:\n'
+            '  - Notes'
+        )
+        post = {'slug': 'demo', 'date': '2026-12-02', 'meta': blog_builder.parse_frontmatter(fm)}
+        cite = blog_builder.build_citation_data(post)
+        self.assertIn('@misc{shao2026demo,', cite['bibtex'])
+        self.assertIn('{Shao, Jie-Jing and Lovelace, Ada}', cite['bibtex'])
+        self.assertIn('eprint        = {2612.00001}', cite['bibtex'])
+        self.assertIn('archivePrefix = {arXiv}', cite['bibtex'])
+        self.assertIn('primaryClass  = {cs.AI}', cite['bibtex'])
+        self.assertIn('url           = {https://arxiv.org/abs/2612.00001}', cite['bibtex'])
+        self.assertNotIn('Blog post', cite['bibtex'])
+        self.assertEqual(
+            cite['plain'],
+            'Jie-Jing Shao and Ada Lovelace (2026). "Demo Paper." '
+            'arXiv preprint arXiv:2612.00001. https://arxiv.org/abs/2612.00001',
+        )
+        self.assertIn('cite the accompanying paper', blog_builder.render_citation_html(post))
+        anonymized = blog_builder.rewrite_authors_for_anonymity(fm)
+        self.assertIn('  - name: Anonymous', anonymized)
+        self.assertIn('#   arxiv: "2612.00001"', anonymized)
+        self.assertNotIn('\n    - Ada Lovelace', anonymized)
+        self.assertIn('\ntags:\n  - Notes', anonymized)
+
     def test_validation_catches_iclr_violations(self):
         with tempfile.TemporaryDirectory() as tmp:
             blog_dir = Path(tmp) / 'blog'
